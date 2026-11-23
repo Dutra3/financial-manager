@@ -5,10 +5,11 @@ import gd.software.financial_manager.infrastructure.persistence.relational.Asset
 import gd.software.financial_manager.infrastructure.persistence.repository.AssetRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -16,9 +17,11 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 @ExtendWith(MockitoExtension.class)
 class MarketPriceServiceTest {
@@ -26,11 +29,10 @@ class MarketPriceServiceTest {
     @Mock
     private AssetRepository assetRepository;
 
-    @Mock
-    private RestTemplate restTemplate;
-
-    private MarketPriceService service() {
-        return new MarketPriceService(assetRepository, "", restTemplate);
+    private MarketPriceService serviceWithServer(MockRestServiceServer[] holder) {
+        RestClient.Builder builder = RestClient.builder();
+        holder[0] = MockRestServiceServer.bindTo(builder).build();
+        return new MarketPriceService(assetRepository, "", builder.build());
     }
 
     private AssetRow row(String ticker) {
@@ -48,35 +50,50 @@ class MarketPriceServiceTest {
         AssetRow petr = row("PETR4");
         AssetRow vale = row("VALE3");
         when(assetRepository.findAll()).thenReturn(List.of(petr, vale));
-        when(restTemplate.getForObject(anyString(), eq(MarketPriceService.QuoteResponse.class)))
-                .thenReturn(new MarketPriceService.QuoteResponse(List.of(
-                        new MarketPriceService.QuoteResult("PETR4", 40.50),
-                        new MarketPriceService.QuoteResult("VALE3", 65.10))));
 
-        int updated = service().refreshPrices();
+        MockRestServiceServer[] holder = new MockRestServiceServer[1];
+        MarketPriceService service = serviceWithServer(holder);
+        holder[0].expect(requestTo(org.hamcrest.Matchers.containsString("https://brapi.dev/api/quote/")))
+                .andRespond(withSuccess("""
+                        {"results":[
+                          {"symbol":"PETR4","regularMarketPrice":40.50},
+                          {"symbol":"VALE3","regularMarketPrice":65.10}
+                        ]}
+                        """, MediaType.APPLICATION_JSON));
+
+        int updated = service.refreshPrices();
 
         assertThat(updated).isEqualTo(2);
         assertThat(petr.getPrice()).isEqualByComparingTo("40.50");
         assertThat(vale.getPrice()).isEqualByComparingTo("65.10");
-        verify(assetRepository, times(2)).save(any(AssetRow.class));
+        verify(assetRepository).saveAll(anyList());
+        verify(assetRepository, never()).save(any());
+        holder[0].verify();
     }
 
     @Test
     void should_skip_assets_without_ticker() {
         when(assetRepository.findAll()).thenReturn(List.of(row(null), row("")));
 
-        assertThat(service().refreshPrices()).isZero();
-        verify(restTemplate, never()).getForObject(anyString(), eq(MarketPriceService.QuoteResponse.class));
+        MockRestServiceServer[] holder = new MockRestServiceServer[1];
+        MarketPriceService service = serviceWithServer(holder);
+
+        assertThat(service.refreshPrices()).isZero();
         verify(assetRepository, never()).save(any());
+        verify(assetRepository, never()).saveAll(anyList());
     }
 
     @Test
     void should_return_zero_when_api_fails() {
         when(assetRepository.findAll()).thenReturn(List.of(row("PETR4")));
-        when(restTemplate.getForObject(anyString(), eq(MarketPriceService.QuoteResponse.class)))
-                .thenThrow(new RuntimeException("connection refused"));
 
-        assertThat(service().refreshPrices()).isZero();
+        MockRestServiceServer[] holder = new MockRestServiceServer[1];
+        MarketPriceService service = serviceWithServer(holder);
+        holder[0].expect(requestTo(org.hamcrest.Matchers.containsString("brapi.dev")))
+                .andRespond(withServerError());
+
+        assertThat(service.refreshPrices()).isZero();
         verify(assetRepository, never()).save(any());
+        verify(assetRepository, never()).saveAll(anyList());
     }
 }
