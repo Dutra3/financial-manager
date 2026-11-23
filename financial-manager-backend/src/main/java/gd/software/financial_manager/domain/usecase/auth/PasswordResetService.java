@@ -4,6 +4,7 @@ import gd.software.financial_manager.infrastructure.persistence.relational.Passw
 import gd.software.financial_manager.infrastructure.persistence.relational.UserRow;
 import gd.software.financial_manager.infrastructure.persistence.repository.PasswordResetTokenRepository;
 import gd.software.financial_manager.infrastructure.persistence.repository.UserRepository;
+import gd.software.financial_manager.infrastructure.services.EmailService;
 import gd.software.financial_manager.infrastructure.utils.PasswordValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,10 +24,13 @@ public class PasswordResetService {
 
     private final PasswordResetTokenRepository tokenRepository;
     private final UserRepository userRepository;
+    private final EmailService emailService;
 
-    public PasswordResetService(PasswordResetTokenRepository tokenRepository, UserRepository userRepository) {
+    public PasswordResetService(PasswordResetTokenRepository tokenRepository, UserRepository userRepository,
+                                EmailService emailService) {
         this.tokenRepository = tokenRepository;
         this.userRepository = userRepository;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -42,8 +46,7 @@ public class PasswordResetService {
                     .createdAt(LocalDateTime.now())
                     .build();
             tokenRepository.save(row);
-            // TODO: send via email provider. Until then, log for local/dev use.
-            logger.info("Password reset token for {}: {}", email, token);
+            emailService.sendPasswordReset(email, token);
         });
     }
 

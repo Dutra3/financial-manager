@@ -79,6 +79,8 @@ docker compose up --build   # frontend :3000, backend :8080, postgres inside
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | backend | Postgres connection |
 | `JWT_SECRET` | backend | required, min 32 chars |
 | `BRAPI_TOKEN` | backend | optional, raises brapi.dev rate limit |
+| `FRONTEND_URL` | backend | base URL used in password-reset email links (default `http://localhost:3000`) |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | backend | optional SMTP; when unset the reset token is logged instead of emailed |
 | `VITE_API_BASE` | frontend build | defaults to `http://localhost:8080/api` |
 
 ### Tests & CI

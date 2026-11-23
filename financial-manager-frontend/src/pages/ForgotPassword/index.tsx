@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { forgotPassword, resetPassword } from "../../api/authApi";
 import './ForgotPassword.css';
@@ -14,6 +14,15 @@ const ForgotPassword: React.FC = () => {
     const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+
+    useEffect(() => {
+        const tokenParam = searchParams.get('token');
+        if (tokenParam) {
+            setToken(tokenParam);
+            setStep("reset");
+        }
+    }, [searchParams]);
 
     const handleReturn = () => {
         navigate('/login');

@@ -4,6 +4,7 @@ import gd.software.financial_manager.infrastructure.persistence.relational.Passw
 import gd.software.financial_manager.infrastructure.persistence.relational.UserRow;
 import gd.software.financial_manager.infrastructure.persistence.repository.PasswordResetTokenRepository;
 import gd.software.financial_manager.infrastructure.persistence.repository.UserRepository;
+import gd.software.financial_manager.infrastructure.services.EmailService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -27,6 +28,9 @@ class PasswordResetServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private EmailService emailService;
 
     @InjectMocks
     private PasswordResetService passwordResetService;
@@ -58,6 +62,7 @@ class PasswordResetServiceTest {
         passwordResetService.requestReset("a@b.com");
 
         verify(tokenRepository).save(any(PasswordResetTokenRow.class));
+        verify(emailService).sendPasswordReset(eq("a@b.com"), anyString());
     }
 
     @Test
