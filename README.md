@@ -83,6 +83,8 @@ docker compose up --build   # frontend :3000, backend :8080, postgres inside
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | backend | optional SMTP; when unset the reset token is logged instead of emailed |
 | `VITE_API_BASE` | frontend build | defaults to `http://localhost:8080/api` |
 
+API docs: Swagger UI at `http://localhost:8080/api/swagger-ui.html` (OpenAPI JSON at `/api/v3/api-docs`).
+
 ### Tests & CI
 
 ```bash
