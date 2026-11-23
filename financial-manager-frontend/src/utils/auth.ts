@@ -1,7 +1,16 @@
 import { logoutSession } from '../api/authApi';
 
 export const getUserId = (): string => {
-    return localStorage.getItem('userId') || '00000000-0000-0000-0000-000000000000';
+    const userId = localStorage.getItem('userId');
+    if (!userId) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('refreshToken');
+        if (window.location.pathname !== '/login') {
+            window.location.href = '/login';
+        }
+        return '';
+    }
+    return userId;
 };
 
 export const saveSession = (token: string, refreshToken: string, userId: string, email?: string): void => {

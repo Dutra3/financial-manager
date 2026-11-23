@@ -2,8 +2,11 @@ import axios from 'axios';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8080/api';
 
+const REQUEST_TIMEOUT_MS = 15000;
+
 const apiClient = axios.create({
   baseURL: API_BASE,
+  timeout: REQUEST_TIMEOUT_MS,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -25,7 +28,7 @@ const refreshSession = (): Promise<string> => {
     }
 
     refreshPromise = axios
-      .post(`${API_BASE}/auth/refresh`, { refreshToken })
+      .post(`${API_BASE}/auth/refresh`, { refreshToken }, { timeout: REQUEST_TIMEOUT_MS })
       .then((response) => {
         localStorage.setItem('token', response.data.token);
         localStorage.setItem('refreshToken', response.data.refreshToken);
@@ -66,6 +69,12 @@ apiClient.interceptors.response.use(
           window.location.href = '/login';
         }
       }
+    }
+    if (!error.response) {
+      error.message =
+        error.code === 'ECONNABORTED'
+          ? 'Request timed out. Please try again.'
+          : 'Network error. Please check your connection.';
     }
     return Promise.reject(error);
   }

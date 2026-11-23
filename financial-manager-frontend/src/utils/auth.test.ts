@@ -4,8 +4,11 @@ import { getUserId, saveSession } from "./auth";
 describe("auth utils", () => {
     beforeEach(() => localStorage.clear());
 
-    it("returns the placeholder id when no session exists", () => {
-        expect(getUserId()).toBe("00000000-0000-0000-0000-000000000000");
+    it("clears the session and redirects when no user id exists", () => {
+        localStorage.setItem("token", "stale");
+        expect(getUserId()).toBe("");
+        expect(localStorage.getItem("token")).toBeNull();
+        expect(localStorage.getItem("userId")).toBeNull();
     });
 
     it("returns the stored user id after saveSession", () => {
