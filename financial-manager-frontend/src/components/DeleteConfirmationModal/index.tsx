@@ -31,10 +31,10 @@ const DeleteConfirmationModal = ({ open, onClose, transaction }: DeleteConfirmat
     }, [open]);
 
     const groupMutation = useMutation({
-        mutationFn: () => deleteRecurringGroup(transaction!.recurringGroupId!),
-        onSuccess: () => {
+        mutationFn: (fromDate?: string) => deleteRecurringGroup(transaction!.recurringGroupId!, fromDate),
+        onSuccess: (_data, fromDate) => {
             queryClient.invalidateQueries({ queryKey: ["transactions", getUserId()] });
-            setMessage("Recurring series deleted successfully!");
+            setMessage(fromDate ? "Future occurrences deleted successfully!" : "Recurring series deleted successfully!");
             setTimeout(() => onClose(), 1000);
         },
         onError: (err: any) => {
@@ -83,16 +83,28 @@ const DeleteConfirmationModal = ({ open, onClose, transaction }: DeleteConfirmat
                     </Button>
                 </Box>
                 {transaction?.recurringGroupId && (
-                    <Button
-                        variant="outlined"
-                        color="warning"
-                        disabled={groupMutation.isPending}
-                        onClick={() => groupMutation.mutate()}
-                        fullWidth
-                        sx={{ marginTop: 1.5 }}
-                    >
-                        {groupMutation.isPending ? "Deleting..." : "Delete entire recurring series"}
-                    </Button>
+                    <>
+                        <Button
+                            variant="outlined"
+                            color="warning"
+                            disabled={groupMutation.isPending}
+                            onClick={() => groupMutation.mutate(transaction!.paymentDate)}
+                            fullWidth
+                            sx={{ marginTop: 1.5 }}
+                        >
+                            {groupMutation.isPending ? "Deleting..." : "Delete this and future occurrences"}
+                        </Button>
+                        <Button
+                            variant="outlined"
+                            color="warning"
+                            disabled={groupMutation.isPending}
+                            onClick={() => groupMutation.mutate()}
+                            fullWidth
+                            sx={{ marginTop: 1 }}
+                        >
+                            {groupMutation.isPending ? "Deleting..." : "Delete entire recurring series"}
+                        </Button>
+                    </>
                 )}
                 {message && (
                     <Alert severity={message.startsWith("Error") ? "error" : "success"} sx={{ marginTop: 2 }}>

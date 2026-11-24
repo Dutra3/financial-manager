@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Modal, Box, Typography, TextField, Button, Select, MenuItem, FormControl, InputLabel, Alert } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { format, parseISO } from "date-fns";
-import { createTransaction, createRecurringTransactions, updateTransaction, TransactionResponse } from "../../api/transactionApi";
+import { createTransaction, createRecurringTransactions, updateTransaction, updateRecurringGroup, TransactionResponse } from "../../api/transactionApi";
 import { getCategories, Category } from "../../api/categoryApi";
 import { getAccounts, Account } from "../../api/accountApi";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -40,6 +40,7 @@ const TransactionModal = ({ open, onClose, transaction }: TransactionModalProps)
     const [categoryId, setCategoryId] = useState("");
     const [accountId, setAccountId] = useState("");
     const [recurring, setRecurring] = useState(false);
+    const [applyToSeries, setApplyToSeries] = useState(false);
     const [occurrences, setOccurrences] = useState("2");
     const [frequency, setFrequency] = useState("MONTHLY");
     const [message, setMessage] = useState("");
@@ -56,6 +57,7 @@ const TransactionModal = ({ open, onClose, transaction }: TransactionModalProps)
 
     useEffect(() => {
         if (open && transaction) {
+            setApplyToSeries(false);
             setName(transaction.name);
             setDescription(transaction.description);
             setAmount(transaction.amount.toFixed(2));
@@ -71,6 +73,7 @@ const TransactionModal = ({ open, onClose, transaction }: TransactionModalProps)
             setCategoryId("");
             setAccountId("");
             setRecurring(false);
+            setApplyToSeries(false);
             setOccurrences("2");
             setFrequency("MONTHLY");
         }
@@ -101,13 +104,23 @@ const TransactionModal = ({ open, onClose, transaction }: TransactionModalProps)
                     frequency,
                 });
             }
+            if (isEdit && applyToSeries && transaction!.recurringGroupId) {
+                return updateRecurringGroup(transaction!.recurringGroupId, {
+                    name,
+                    description,
+                    amount: parseAmountInput(amount),
+                    categoryId,
+                    accountId: accountId || null,
+                    fromDate: transaction!.paymentDate,
+                });
+            }
             return isEdit
                 ? updateTransaction(transaction!.id, payload)
                 : createTransaction(payload);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["transactions", getUserId()] });
-            setMessage(isEdit ? "Transaction updated successfully!" : "Transaction created successfully!");
+            setMessage(applyToSeries ? "Recurring series updated successfully!" : (isEdit ? "Transaction updated successfully!" : "Transaction created successfully!"));
             setTimeout(() => onClose(), 1000);
         },
         onError: (err: any) => {
@@ -235,6 +248,19 @@ const TransactionModal = ({ open, onClose, transaction }: TransactionModalProps)
                                     ))}
                                 </Select>
                             </FormControl>
+                        )}
+                        {isEdit && transaction?.recurringGroupId && (
+                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                <input
+                                    type="checkbox"
+                                    id="applyToSeries"
+                                    checked={applyToSeries}
+                                    onChange={(e) => setApplyToSeries(e.target.checked)}
+                                />
+                                <label htmlFor="applyToSeries" style={{ color: "var(--text-color)", fontSize: "0.9rem" }}>
+                                    Apply changes to this and future occurrences
+                                </label>
+                            </Box>
                         )}
                         {!isEdit && (
                             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>

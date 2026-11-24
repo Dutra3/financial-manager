@@ -66,8 +66,24 @@ export const createRecurringTransactions = async (payload: RecurringTransaction)
     return response.data;
 };
 
-export const deleteRecurringGroup = async (groupId: string) => {
-    const response = await apiClient.delete(`/transactions/recurring/${groupId}`);
+export const deleteRecurringGroup = async (groupId: string, fromDate?: string) => {
+    const response = await apiClient.delete(`/transactions/recurring/${groupId}`, {
+        params: fromDate ? { fromDate } : {},
+    });
+    return response.data;
+};
+
+export interface RecurringSeriesUpdate {
+    name: string,
+    description: string,
+    amount: number,
+    categoryId: string,
+    accountId?: string | null,
+    fromDate?: string | null
+};
+
+export const updateRecurringGroup = async (groupId: string, payload: RecurringSeriesUpdate) => {
+    const response = await apiClient.put(`/transactions/recurring/${groupId}`, payload);
     return response.data;
 };
 
