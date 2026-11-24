@@ -1,5 +1,7 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import { getUserId, saveSession } from "./auth";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { getUserId, saveSession, logout } from "./auth";
+
+vi.mock("../api/authApi", () => ({ logoutSession: vi.fn().mockResolvedValue(undefined) }));
 
 describe("auth utils", () => {
     beforeEach(() => localStorage.clear());
@@ -11,10 +13,18 @@ describe("auth utils", () => {
         expect(localStorage.getItem("userId")).toBeNull();
     });
 
-    it("returns the stored user id after saveSession", () => {
-        saveSession("token-x", "refresh-y", "user-123", "a@b.com");
+    it("stores only the user id after saveSession", () => {
+        saveSession("user-123", "a@b.com");
         expect(getUserId()).toBe("user-123");
-        expect(localStorage.getItem("token")).toBe("token-x");
-        expect(localStorage.getItem("refreshToken")).toBe("refresh-y");
+        expect(localStorage.getItem("token")).toBeNull();
+        expect(localStorage.getItem("refreshToken")).toBeNull();
+        expect(localStorage.getItem("userEmail")).toBe("a@b.com");
+    });
+
+    it("logout clears all session keys", () => {
+        saveSession("user-123", "a@b.com");
+        logout();
+        expect(localStorage.getItem("userId")).toBeNull();
+        expect(localStorage.getItem("userEmail")).toBeNull();
     });
 });

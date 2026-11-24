@@ -13,10 +13,10 @@ export const getUserId = (): string => {
     return userId;
 };
 
-export const saveSession = (token: string, refreshToken: string, userId: string, email?: string): void => {
-    localStorage.setItem('token', token);
-    localStorage.setItem('refreshToken', refreshToken);
+export const saveSession = (userId: string, email?: string): void => {
     localStorage.setItem('userId', userId);
+    localStorage.removeItem('token');
+    localStorage.removeItem('refreshToken');
     if (email) {
         localStorage.setItem('userEmail', email);
     }
@@ -27,10 +27,7 @@ export const getUserEmail = (): string => {
 };
 
 export const logout = (): void => {
-    const refreshToken = localStorage.getItem('refreshToken');
-    if (refreshToken) {
-        logoutSession(refreshToken).catch(() => {});
-    }
+    logoutSession().catch(() => {});
     localStorage.removeItem('token');
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('userId');

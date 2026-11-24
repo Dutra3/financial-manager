@@ -33,8 +33,8 @@ export const createUser = async (user: UserData) => {
     return response.data;
 };
 
-export const logoutSession = async (refreshToken: string) => {
-    await apiClient.post('/auth/logout', { refreshToken });
+export const logoutSession = async () => {
+    await apiClient.post('/auth/logout');
 };
 
 export const forgotPassword = async (email: string) => {

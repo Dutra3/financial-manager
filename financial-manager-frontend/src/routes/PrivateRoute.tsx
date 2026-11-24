@@ -6,7 +6,7 @@ interface PrivateRouteProps {
 }
 
 const PrivateRoute: React.FC<PrivateRouteProps> = ({ children }) => {
-    const isAuthenticated = !!localStorage.getItem("token") || !!localStorage.getItem("googleAuthToken");
+    const isAuthenticated = !!localStorage.getItem("userId");
 
     return isAuthenticated ? (
         <>{children}</>
