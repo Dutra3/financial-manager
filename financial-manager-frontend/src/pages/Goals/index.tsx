@@ -4,9 +4,10 @@ import { SideBar } from "../../components/SideBar";
 import { GoalModal } from "../../components/GoalModal";
 import { ContributeGoalModal } from "../../components/ContributeGoalModal";
 import { getGoals, createGoal, deleteGoal, contributeToGoal, getCurrentBalance, Goal as GoalType } from "../../api/goalApi";
+import { exportGoals, downloadCSV } from "../../api/exportApi";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Box, Typography, Button, Paper, CircularProgress, LinearProgress, IconButton, Tooltip } from "@mui/material";
-import { FiPlusCircle, FiTrash2, FiDollarSign } from "react-icons/fi";
+import { FiPlusCircle, FiTrash2, FiDollarSign, FiDownload } from "react-icons/fi";
 import "./Goals.css";
 import { getUserId } from "../../utils/auth";
 import { useUserName } from "../../hooks/useUserName";
@@ -60,6 +61,15 @@ const Goals = () => {
         await contributeMutation.mutateAsync({ id: goalId, amount, description });
     };
 
+    const handleExport = async () => {
+        try {
+            const data = await exportGoals(getUserId());
+            downloadCSV(data, "goals.csv");
+        } catch (err) {
+            console.error("Export failed", err);
+        }
+    };
+
     const handleCreate = async (name: string, description: string, targetDate: string | null, targetAmount: number, isAchieved: boolean) => {
         await createMutation.mutateAsync({
             id: "", name, description, targetDate: targetDate || "", targetAmount, isAchieved
@@ -89,13 +99,22 @@ const Goals = () => {
                     <Typography variant="h5" sx={{ color: "var(--text-color)" }}>
                         Goals
                     </Typography>
-                    <Button
-                        variant="contained"
-                        startIcon={<FiPlusCircle />}
-                        onClick={() => setModalOpen(true)}
-                    >
-                        Add Goal
-                    </Button>
+                    <Box sx={{ display: "flex", gap: 1 }}>
+                        <Button
+                            variant="outlined"
+                            startIcon={<FiDownload />}
+                            onClick={handleExport}
+                        >
+                            Export CSV
+                        </Button>
+                        <Button
+                            variant="contained"
+                            startIcon={<FiPlusCircle />}
+                            onClick={() => setModalOpen(true)}
+                        >
+                            Add Goal
+                        </Button>
+                    </Box>
                 </Box>
 
                 {goalsLoading ? (

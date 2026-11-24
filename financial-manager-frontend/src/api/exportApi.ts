@@ -7,6 +7,20 @@ export const exportTransactions = async (userId: string) => {
     return response.data;
 };
 
+export const exportGoals = async (userId: string) => {
+    const response = await apiClient.get(`/export/goals/${userId}`, {
+        responseType: "blob",
+    });
+    return response.data;
+};
+
+export const exportBudgets = async (userId: string) => {
+    const response = await apiClient.get(`/export/budgets/${userId}`, {
+        responseType: "blob",
+    });
+    return response.data;
+};
+
 export const downloadCSV = (data: Blob, filename: string) => {
     const url = window.URL.createObjectURL(data);
     const link = document.createElement("a");

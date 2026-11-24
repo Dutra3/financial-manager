@@ -74,7 +74,7 @@ const Transactions = () => {
 
     const handleExport = async () => {
         try {
-            const data = await exportTransactions("00000000-0000-0000-0000-000000000000");
+            const data = await exportTransactions(getUserId());
             downloadCSV(data, "transactions.csv");
         } catch (err) {
             console.error("Export failed", err);

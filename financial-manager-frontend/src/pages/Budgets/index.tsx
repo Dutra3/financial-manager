@@ -3,9 +3,10 @@ import { Header } from "../../components/Header";
 import { SideBar } from "../../components/SideBar";
 import { BudgetModal } from "../../components/BudgetModal";
 import { getBudgets, createBudget, deleteBudget, getBudgetAlerts, Budget as BudgetType, BudgetAlert as BudgetAlertType } from "../../api/budgetApi";
+import { exportBudgets, downloadCSV } from "../../api/exportApi";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Box, Typography, Button, Paper, CircularProgress, IconButton, Tooltip, Alert, LinearProgress } from "@mui/material";
-import { FiPlusCircle, FiTrash2 } from "react-icons/fi";
+import { FiPlusCircle, FiTrash2, FiDownload } from "react-icons/fi";
 import "./Budgets.css";
 import { getUserId } from "../../utils/auth";
 import { useUserName } from "../../hooks/useUserName";
@@ -55,6 +56,15 @@ const Budgets = () => {
         } as BudgetType);
     };
 
+    const handleExport = async () => {
+        try {
+            const data = await exportBudgets(getUserId());
+            downloadCSV(data, "budgets.csv");
+        } catch (err) {
+            console.error("Export failed", err);
+        }
+    };
+
     const warningAlerts = alerts.filter(a => a.status === "WARNING" || a.status === "EXCEEDED");
 
     return (
@@ -82,13 +92,22 @@ const Budgets = () => {
                     <Typography variant="h5" sx={{ color: "var(--text-color)" }}>
                         Budgets
                     </Typography>
-                    <Button
-                        variant="contained"
-                        startIcon={<FiPlusCircle />}
-                        onClick={() => setModalOpen(true)}
-                    >
-                        Add Budget
-                    </Button>
+                    <Box sx={{ display: "flex", gap: 1 }}>
+                        <Button
+                            variant="outlined"
+                            startIcon={<FiDownload />}
+                            onClick={handleExport}
+                        >
+                            Export CSV
+                        </Button>
+                        <Button
+                            variant="contained"
+                            startIcon={<FiPlusCircle />}
+                            onClick={() => setModalOpen(true)}
+                        >
+                            Add Budget
+                        </Button>
+                    </Box>
                 </Box>
 
                 {isLoading ? (
