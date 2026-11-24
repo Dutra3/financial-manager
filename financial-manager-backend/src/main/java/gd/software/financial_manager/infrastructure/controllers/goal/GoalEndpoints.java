@@ -48,6 +48,8 @@ public class GoalEndpoints {
     public ResponseEntity<GoalDTO> save(@Valid @RequestBody GoalDTO goalDTO) {
         Goal goal = DtoToGoal.convert(goalDTO);
         goal.setUserId(SecurityUtils.currentUserId());
+        goal.setSavedAmount(java.math.BigDecimal.ZERO);
+        goal.setIsAchieved(false);
         Goal savedGoal = createGoal.use(goal);
         return ResponseEntity.status(HttpStatus.CREATED).body(GoalToDTO.convert(savedGoal));
     }
