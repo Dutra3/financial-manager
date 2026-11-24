@@ -2,6 +2,7 @@ import { Header } from "../../components/Header";
 import { SideBar } from "../../components/SideBar";
 import { ProfileModal } from "../../components/ProfileModal";
 import { AccountsSection } from "../../components/AccountsSection";
+import { SessionsSection } from "../../components/SessionsSection";
 import { getMyProfile, updateProfile, Profile as ProfileType } from "../../api/profileApi";
 import { getGoals, getCurrentBalance, Goal as GoalType } from "../../api/goalApi";
 import { getNetWorth, NetWorth } from "../../api/dashboardApi";
@@ -175,6 +176,7 @@ const Profile = () => {
                             </div>
                         )}
                         <AccountsSection/>
+                        <SessionsSection/>
                         <div className="profile-actions">
                             <button className="btn-primary" onClick={() => setModalOpen(true)}>Edit Perfil</button>
                         </div>

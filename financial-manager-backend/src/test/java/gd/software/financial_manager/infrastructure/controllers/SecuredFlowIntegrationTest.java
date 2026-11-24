@@ -43,11 +43,12 @@ class SecuredFlowIntegrationTest {
     private JwtUtil jwtUtil;
 
     private UUID userId;
+    private String email;
     private HttpHeaders authHeaders;
 
     @BeforeEach
     void setUp() {
-        String email = "flow-" + UUID.randomUUID() + "@test.com";
+        email = "flow-" + UUID.randomUUID() + "@test.com";
         UserRow user = userRepository.save(UserRow.builder().email(email).password("secret").build());
         userId = user.getId();
 
@@ -161,6 +162,59 @@ class SecuredFlowIntegrationTest {
                 HttpMethod.DELETE, new HttpEntity<>(authHeaders), JsonNode.class);
         assertThat(deleted.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(deleted.getBody().get("deleted").asInt()).isEqualTo(2);
+    }
+
+    @Test
+    void should_list_and_revoke_sessions() {
+        JsonNode login1 = login();
+        JsonNode login2 = login();
+        String refreshToken1 = login1.get("refreshToken").asText();
+        String refreshToken2 = login2.get("refreshToken").asText();
+        String accessToken = login2.get("token").asText();
+
+        HttpHeaders sessionHeaders = new HttpHeaders();
+        sessionHeaders.setBearerAuth(accessToken);
+        sessionHeaders.add(HttpHeaders.COOKIE, "fm_refresh_token=" + refreshToken2);
+
+        ResponseEntity<JsonNode> sessions = restTemplate.exchange(
+                url("/auth/sessions"), HttpMethod.GET, new HttpEntity<>(sessionHeaders), JsonNode.class);
+        assertThat(sessions.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(sessions.getBody()).hasSize(2);
+
+        JsonNode current = java.util.stream.StreamSupport.stream(sessions.getBody().spliterator(), false)
+                .filter(s -> s.get("current").asBoolean()).findFirst().orElseThrow();
+        JsonNode other = java.util.stream.StreamSupport.stream(sessions.getBody().spliterator(), false)
+                .filter(s -> !s.get("current").asBoolean()).findFirst().orElseThrow();
+        UUID otherId = UUID.fromString(other.get("id").asText());
+        assertThat(current.get("current").asBoolean()).isTrue();
+
+        ResponseEntity<Void> revoked = restTemplate.exchange(
+                url("/auth/sessions/" + otherId), HttpMethod.DELETE,
+                new HttpEntity<>(sessionHeaders), Void.class);
+        assertThat(revoked.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+
+        HttpHeaders refreshHeaders = new HttpHeaders();
+        refreshHeaders.setContentType(MediaType.APPLICATION_JSON);
+        ResponseEntity<JsonNode> refresh = restTemplate.exchange(
+                url("/auth/refresh"), HttpMethod.POST,
+                new HttpEntity<>(Map.of("refreshToken", refreshToken1), refreshHeaders), JsonNode.class);
+        assertThat(refresh.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+
+        // Presenting the revoked token triggers reuse detection, which revokes all sessions.
+        ResponseEntity<JsonNode> refresh2 = restTemplate.exchange(
+                url("/auth/refresh"), HttpMethod.POST,
+                new HttpEntity<>(Map.of("refreshToken", refreshToken2), refreshHeaders), JsonNode.class);
+        assertThat(refresh2.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    private JsonNode login() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        ResponseEntity<JsonNode> response = restTemplate.exchange(
+                url("/auth/login"), HttpMethod.POST,
+                new HttpEntity<>(Map.of("email", email, "password", "secret"), headers), JsonNode.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        return response.getBody();
     }
 
     @Test

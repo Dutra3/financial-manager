@@ -15,6 +15,8 @@ import gd.software.financial_manager.infrastructure.utils.GoogleTokenValidator;
 import gd.software.financial_manager.infrastructure.utils.JwtUtil;
 import gd.software.financial_manager.infrastructure.utils.PasswordUtil;
 import gd.software.financial_manager.infrastructure.utils.RefreshTokenService;
+import gd.software.financial_manager.infrastructure.dtos.SessionDTO;
+import gd.software.financial_manager.infrastructure.utils.SecurityUtils;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,12 +25,17 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/auth")
@@ -150,6 +157,49 @@ public class AuthEndpoints {
                 .header(HttpHeaders.SET_COOKIE, authCookieService.expiredAccessTokenCookie().toString())
                 .header(HttpHeaders.SET_COOKIE, authCookieService.expiredRefreshTokenCookie().toString())
                 .build();
+    }
+
+    @GetMapping("/sessions")
+    public ResponseEntity<List<SessionDTO>> sessions(
+            @CookieValue(name = AuthCookieService.REFRESH_COOKIE, required = false) String refreshCookie) {
+        UserRow user = currentUser();
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        List<SessionDTO> sessions = refreshTokenService.activeSessions(user).stream()
+                .map(token -> new SessionDTO(token.getId(), token.getCreatedAt(), token.getExpiresAt(),
+                        refreshCookie != null && token.getTokenHash().equals(RefreshTokenService.hash(refreshCookie))))
+                .toList();
+        return ResponseEntity.ok(sessions);
+    }
+
+    @DeleteMapping("/sessions/{id}")
+    public ResponseEntity<Void> revokeSession(@PathVariable UUID id) {
+        UserRow user = currentUser();
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return refreshTokenService.revokeById(user, id)
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/sessions")
+    public ResponseEntity<Void> revokeAllSessions() {
+        UserRow user = currentUser();
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        refreshTokenService.revokeAll(user);
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, authCookieService.expiredAccessTokenCookie().toString())
+                .header(HttpHeaders.SET_COOKIE, authCookieService.expiredRefreshTokenCookie().toString())
+                .build();
+    }
+
+    private UserRow currentUser() {
+        UUID userId = SecurityUtils.currentUserId();
+        return userId == null ? null : userRepository.findById(userId).orElse(null);
     }
 
     private ResponseEntity<AuthResponse> authResponse(UserRow user) {

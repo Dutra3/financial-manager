@@ -79,6 +79,33 @@ public class RefreshTokenService {
                 });
     }
 
+    @Transactional(readOnly = true)
+    public java.util.List<RefreshTokenRow> activeSessions(UserRow user) {
+        Instant now = Instant.now();
+        return refreshTokenRepository.findAllByUserAndRevokedFalse(user).stream()
+                .filter(token -> token.getExpiresAt().isAfter(now))
+                .toList();
+    }
+
+    @Transactional
+    public boolean revokeById(UserRow user, java.util.UUID id) {
+        return refreshTokenRepository.findById(id)
+                .filter(token -> token.getUser().getId().equals(user.getId()) && !token.isRevoked())
+                .map(token -> {
+                    token.setRevoked(true);
+                    refreshTokenRepository.save(token);
+                    return true;
+                })
+                .orElse(false);
+    }
+
+    @Transactional
+    public int revokeAll(UserRow user) {
+        int count = activeSessions(user).size();
+        revokeAllForUser(user);
+        return count;
+    }
+
     private void revokeAllForUser(UserRow user) {
         refreshTokenRepository.findAllByUserAndRevokedFalse(user)
                 .forEach(token -> {

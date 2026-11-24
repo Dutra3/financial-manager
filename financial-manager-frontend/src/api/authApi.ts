@@ -46,3 +46,23 @@ export const resetPassword = async (token: string, newPassword: string) => {
     const response = await apiClient.post('/auth/reset-password', { token, newPassword });
     return response.data;
 };
+
+export interface Session {
+    id: string;
+    createdAt: string;
+    expiresAt: string;
+    current: boolean;
+};
+
+export const getSessions = async () => {
+    const response = await apiClient.get('/auth/sessions');
+    return response.data as Session[];
+};
+
+export const revokeSession = async (id: string) => {
+    await apiClient.delete(`/auth/sessions/${id}`);
+};
+
+export const revokeAllSessions = async () => {
+    await apiClient.delete('/auth/sessions');
+};
