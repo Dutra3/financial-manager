@@ -91,6 +91,39 @@ class TransferBetweenAccountsTest {
     }
 
     @Test
+    void should_reject_transfer_between_different_users() {
+        Account other = new Account(TO_ID, "Other", AccountType.CHECKING,
+                new BigDecimal("500.00"), UUID.randomUUID());
+        when(allAccounts.byId(FROM_ID)).thenReturn(Optional.of(account(FROM_ID, "Checking")));
+        when(allAccounts.byId(TO_ID)).thenReturn(Optional.of(other));
+
+        assertThatThrownBy(() -> transferBetweenAccounts.use(FROM_ID, TO_ID, new BigDecimal("10.00"),
+                LocalDate.now(), null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("same user");
+        verifyNoInteractions(allTransactions);
+    }
+
+    @Test
+    void should_throw_when_source_account_missing() {
+        when(allAccounts.byId(FROM_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> transferBetweenAccounts.use(FROM_ID, TO_ID, new BigDecimal("10.00"),
+                LocalDate.now(), null))
+                .isInstanceOf(jakarta.persistence.EntityNotFoundException.class);
+        verifyNoInteractions(allTransactions);
+    }
+
+    @Test
+    void should_reject_null_amount() {
+        assertThatThrownBy(() -> transferBetweenAccounts.use(FROM_ID, TO_ID, null,
+                LocalDate.now(), null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("positive");
+        verifyNoInteractions(allTransactions);
+    }
+
+    @Test
     void should_reuse_existing_transfer_category() {
         Category existingDebit = new Category(UUID.randomUUID(), "Transfer", CategoryType.DEBIT);
         Category existingCredit = new Category(UUID.randomUUID(), "Transfer", CategoryType.CREDIT);
