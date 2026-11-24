@@ -1,5 +1,6 @@
 package gd.software.financial_manager.domain.config;
 
+import gd.software.financial_manager.infrastructure.services.AuthCookieService;
 import gd.software.financial_manager.infrastructure.utils.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -53,10 +54,17 @@ public class SecurityConfig {
         @Override
         protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                         FilterChain filterChain) throws ServletException, IOException {
-            String authHeader = request.getHeader("Authorization");
+            String token = request.getHeader("Authorization");
+            if (token == null) {
+                jakarta.servlet.http.Cookie cookie = org.springframework.web.util.WebUtils
+                        .getCookie(request, AuthCookieService.ACCESS_COOKIE);
+                if (cookie != null) {
+                    token = cookie.getValue();
+                }
+            }
 
-            if (authHeader != null && jwtUtil.validateToken(authHeader)) {
-                String userId = jwtUtil.extractUserId(authHeader);
+            if (token != null && jwtUtil.validateToken(token)) {
+                String userId = jwtUtil.extractUserId(token);
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(userId, null, Collections.emptyList());
                 SecurityContextHolder.getContext().setAuthentication(authToken);

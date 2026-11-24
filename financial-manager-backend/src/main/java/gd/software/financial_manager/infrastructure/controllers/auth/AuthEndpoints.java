@@ -10,6 +10,7 @@ import gd.software.financial_manager.infrastructure.dtos.ResetPasswordRequest;
 import gd.software.financial_manager.infrastructure.persistence.relational.RefreshTokenRow;
 import gd.software.financial_manager.infrastructure.persistence.relational.UserRow;
 import gd.software.financial_manager.infrastructure.persistence.repository.UserRepository;
+import gd.software.financial_manager.infrastructure.services.AuthCookieService;
 import gd.software.financial_manager.infrastructure.utils.GoogleTokenValidator;
 import gd.software.financial_manager.infrastructure.utils.JwtUtil;
 import gd.software.financial_manager.infrastructure.utils.PasswordUtil;
@@ -18,8 +19,10 @@ import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -45,6 +48,9 @@ public class AuthEndpoints {
     @Autowired
     private JwtUtil jwtUtil;
 
+    @Autowired
+    private AuthCookieService authCookieService;
+
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         logger.info("Login attempt for email {}.", request.email());
@@ -56,7 +62,7 @@ public class AuthEndpoints {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        return ResponseEntity.ok(buildAuthResponse(user));
+        return authResponse(user);
     }
 
     @PostMapping("/google")
@@ -90,17 +96,28 @@ public class AuthEndpoints {
             }
         }
 
-        return ResponseEntity.ok(buildAuthResponse(user));
+        return authResponse(user);
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<AuthResponse> refresh(@Valid @RequestBody RefreshTokenRequest request) {
-        return refreshTokenService.rotate(request.refreshToken())
+    public ResponseEntity<AuthResponse> refresh(@RequestBody(required = false) @Valid RefreshTokenRequest request,
+                                                @CookieValue(name = AuthCookieService.REFRESH_COOKIE, required = false) String refreshCookie) {
+        String rawToken = request != null && request.refreshToken() != null && !request.refreshToken().isBlank()
+                ? request.refreshToken()
+                : refreshCookie;
+        if (rawToken == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return refreshTokenService.rotate(rawToken)
                 .map(rotated -> {
                     UserRow user = rotated.getUser();
-                    String refreshToken = refreshTokenService.create(user);
+                    String newRefreshToken = refreshTokenService.create(user);
                     String token = jwtUtil.generateToken(user.getId().toString(), user.getEmail());
-                    return ResponseEntity.ok(new AuthResponse(token, refreshToken, user.getId().toString(), user.getEmail()));
+                    AuthResponse body = new AuthResponse(token, newRefreshToken, user.getId().toString(), user.getEmail());
+                    return ResponseEntity.ok()
+                            .header(HttpHeaders.SET_COOKIE, authCookieService.accessTokenCookie(token).toString())
+                            .header(HttpHeaders.SET_COOKIE, authCookieService.refreshTokenCookie(newRefreshToken).toString())
+                            .body(body);
                 })
                 .orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
     }
@@ -121,9 +138,26 @@ public class AuthEndpoints {
     private PasswordResetService passwordResetService;
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(@Valid @RequestBody RefreshTokenRequest request) {
-        refreshTokenService.revoke(request.refreshToken());
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<Void> logout(@RequestBody(required = false) @Valid RefreshTokenRequest request,
+                                       @CookieValue(name = AuthCookieService.REFRESH_COOKIE, required = false) String refreshCookie) {
+        String rawToken = request != null && request.refreshToken() != null && !request.refreshToken().isBlank()
+                ? request.refreshToken()
+                : refreshCookie;
+        if (rawToken != null) {
+            refreshTokenService.revoke(rawToken);
+        }
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, authCookieService.expiredAccessTokenCookie().toString())
+                .header(HttpHeaders.SET_COOKIE, authCookieService.expiredRefreshTokenCookie().toString())
+                .build();
+    }
+
+    private ResponseEntity<AuthResponse> authResponse(UserRow user) {
+        AuthResponse body = buildAuthResponse(user);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, authCookieService.accessTokenCookie(body.token()).toString())
+                .header(HttpHeaders.SET_COOKIE, authCookieService.refreshTokenCookie(body.refreshToken()).toString())
+                .body(body);
     }
 
     private AuthResponse buildAuthResponse(UserRow user) {

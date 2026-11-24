@@ -81,6 +81,8 @@ docker compose up --build   # frontend :3000, backend :8080, postgres inside
 | `BRAPI_TOKEN` | backend | optional, raises brapi.dev rate limit |
 | `FRONTEND_URL` | backend | base URL used in password-reset email links (default `http://localhost:3000`) |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | backend | optional SMTP; when unset the reset token is logged instead of emailed |
+| `COOKIE_SECURE` | backend | set `true` when serving over HTTPS so auth cookies get the `Secure` flag |
+| `CORS_ALLOWED_ORIGINS` | backend | comma-separated origins allowed with credentials (default `http://localhost:5173,http://localhost:3000`) |
 | `VITE_API_BASE` | frontend build | defaults to `http://localhost:8080/api` |
 
 API docs: Swagger UI at `http://localhost:8080/api/swagger-ui.html` (OpenAPI JSON at `/api/v3/api-docs`).
