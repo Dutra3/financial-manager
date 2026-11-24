@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Modal, Box, Typography, TextField, Button, Alert, Select, MenuItem, FormControl, InputLabel } from "@mui/material";
 import { Profile } from "../../api/profileApi";
 import { formatAmountInput, parseAmountInput } from "../../utils/formatAmount";
+import { getErrorMessage } from "../../utils/errors";
 
 interface ProfileModalProps {
     open: boolean;
@@ -65,7 +66,7 @@ const ProfileModal = ({ open, onClose, profile, onSubmit }: ProfileModalProps) =
             setMessage("Profile updated successfully!");
             setTimeout(() => onClose(), 1000);
         } catch (err: any) {
-            setMessage(`Error: ${err?.response?.data?.message || "Failed to update profile"}`);
+            setMessage(`Error: ${getErrorMessage(err, "Failed to update profile")}`);
         } finally {
             setIsSubmitting(false);
         }

@@ -3,6 +3,7 @@ import { Modal, Box, Typography, TextField, Button, Alert, Switch, FormControlLa
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { format } from "date-fns";
 import { formatAmountInput, parseAmountInput } from "../../utils/formatAmount";
+import { getErrorMessage } from "../../utils/errors";
 
 interface GoalModalProps {
     open: boolean;
@@ -57,7 +58,7 @@ const GoalModal = ({ open, onClose, onSubmit }: GoalModalProps) => {
             setMessage("Goal created successfully!");
             setTimeout(() => onClose(), 1000);
         } catch (err: any) {
-            setMessage(`Error: ${err?.response?.data?.message || "Failed to create goal"}`);
+            setMessage(`Error: ${getErrorMessage(err, "Failed to create goal")}`);
         } finally {
             setIsSubmitting(false);
         }

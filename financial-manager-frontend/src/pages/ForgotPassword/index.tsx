@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { forgotPassword, resetPassword } from "../../api/authApi";
+import { getErrorMessage } from "../../utils/errors";
 import './ForgotPassword.css';
 
 const ForgotPassword: React.FC = () => {
@@ -36,7 +37,7 @@ const ForgotPassword: React.FC = () => {
             await forgotPassword(email);
             setStep("reset");
         } catch (err: any) {
-            setMessage(err?.response?.data?.message || "Failed to request password reset");
+            setMessage(getErrorMessage(err, "Failed to request password reset"));
         } finally {
             setIsSubmitting(false);
         }
@@ -55,7 +56,7 @@ const ForgotPassword: React.FC = () => {
             setStep("done");
             setTimeout(() => navigate("/login"), 3000);
         } catch (err: any) {
-            setMessage(err?.response?.data?.error || "Invalid or expired token");
+            setMessage(getErrorMessage(err, "Invalid or expired token"));
         } finally {
             setIsSubmitting(false);
         }

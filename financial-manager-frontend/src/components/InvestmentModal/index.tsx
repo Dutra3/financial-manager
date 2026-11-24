@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Modal, Box, Typography, TextField, Button, Alert, Select, MenuItem, FormControl, InputLabel } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { format } from "date-fns";
+import { getErrorMessage } from "../../utils/errors";
 
 interface InvestmentModalProps {
     open: boolean;
@@ -59,7 +60,7 @@ const InvestmentModal = ({ open, onClose, title, itemName, itemPrice, onSubmit, 
             setMessage("Transaction created successfully!");
             setTimeout(() => onClose(), 1000);
         } catch (err: any) {
-            setMessage(`Error: ${err?.response?.data?.message || "Failed to create transaction"}`);
+            setMessage(`Error: ${getErrorMessage(err, "Failed to create transaction")}`);
         } finally {
             setIsSubmitting(false);
         }

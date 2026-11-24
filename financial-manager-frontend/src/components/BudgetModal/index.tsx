@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Modal, Box, Typography, TextField, Button, Alert, MenuItem, Select, FormControl, InputLabel } from "@mui/material";
 import { Category, getCategories } from "../../api/categoryApi";
 import { formatAmountInput, parseAmountInput } from "../../utils/formatAmount";
+import { getErrorMessage } from "../../utils/errors";
 
 interface BudgetModalProps {
     open: boolean;
@@ -51,7 +52,7 @@ const BudgetModal = ({ open, onClose, onSubmit }: BudgetModalProps) => {
             setMessage("Budget created successfully!");
             setTimeout(() => onClose(), 1000);
         } catch (err: any) {
-            setMessage(`Error: ${err?.response?.data?.message || "Failed to create budget"}`);
+            setMessage(`Error: ${getErrorMessage(err, "Failed to create budget")}`);
         } finally {
             setIsSubmitting(false);
         }
