@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom';
-import { Tooltip } from '@mui/material';
+import { Tooltip, Badge } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
 import PaidOutlinedIcon from '@mui/icons-material/PaidOutlined';
 import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
 import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined';
+import { getBudgetAlerts } from '../../api/budgetApi';
+import { getUserId } from '../../utils/auth';
 import "./SideBar.css";
 
 interface SideBarProps {
@@ -22,6 +25,15 @@ const NAV_ITEMS = [
 ];
 
 const SideBar: React.FC<SideBarProps> = ({ page }) => {
+    const now = new Date();
+    const { data: alerts = [] } = useQuery({
+        queryKey: ["budgetAlerts", getUserId(), now.getMonth() + 1, now.getFullYear()],
+        queryFn: () => getBudgetAlerts(getUserId(), now.getMonth() + 1, now.getFullYear()),
+        retry: false,
+        staleTime: 60_000,
+    });
+    const budgetAlertCount = alerts.filter(a => a.status === "WARNING" || a.status === "EXCEEDED").length;
+
     return (
         <div className="sidebar">
             <div className="logo">
@@ -33,7 +45,11 @@ const SideBar: React.FC<SideBarProps> = ({ page }) => {
                         <li key={item.key}>
                             <Tooltip title={item.label} placement="right" arrow>
                                 <Link to={item.to} className={page === item.key ? "active" : ""}>
-                                    {item.icon}
+                                    {item.key === "budgets" && budgetAlertCount > 0 ? (
+                                        <Badge badgeContent={budgetAlertCount} color="error">
+                                            {item.icon}
+                                        </Badge>
+                                    ) : item.icon}
                                 </Link>
                             </Tooltip>
                         </li>
