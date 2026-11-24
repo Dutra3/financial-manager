@@ -125,6 +125,8 @@ class AllBudgetsPersistentTest {
         entityManager.flush();
 
         allBudgets.remove(row.getId());
+        entityManager.flush();
+        entityManager.clear();
 
         assertThat(entityManager.find(BudgetRow.class, row.getId())).isNull();
     }

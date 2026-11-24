@@ -16,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -58,7 +59,10 @@ public class AllTransactionsPersistent implements AllTransactions {
     @Override
     public void remove(UUID id) {
         logger.info("Remove Transaction by id {}.", id);
-        repository.deleteById(id);
+        repository.findById(id).ifPresent(row -> {
+            row.setDeletedAt(Instant.now());
+            repository.save(row);
+        });
     }
 
     @Override
@@ -73,7 +77,9 @@ public class AllTransactionsPersistent implements AllTransactions {
         var rows = repository.findByRecurringGroupIdAndUserId(recurringGroupId, userId).stream()
                 .filter(row -> fromDate == null || !row.getPaymentDate().isBefore(fromDate))
                 .toList();
-        repository.deleteAll(rows);
+        Instant now = Instant.now();
+        rows.forEach(row -> row.setDeletedAt(now));
+        repository.saveAll(rows);
         return rows.size();
     }
 

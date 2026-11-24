@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -56,6 +57,9 @@ public class AllGoalsPersistent implements AllGoals {
     @Override
     public void remove(UUID id) {
         logger.info("Remove goal by id {}.", id);
-        repository.deleteById(id);
+        repository.findById(id).ifPresent(row -> {
+            row.setDeletedAt(Instant.now());
+            repository.save(row);
+        });
     }
 }

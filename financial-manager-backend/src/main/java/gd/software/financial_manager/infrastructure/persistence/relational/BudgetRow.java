@@ -2,6 +2,7 @@ package gd.software.financial_manager.infrastructure.persistence.relational;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -14,7 +15,8 @@ import java.util.UUID;
 @ToString
 @Entity
 @Table(name = "gd_budget")
-public class BudgetRow {
+@SQLRestriction("deleted_at IS NULL")
+public class BudgetRow extends AuditRow {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

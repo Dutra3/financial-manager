@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -56,6 +57,9 @@ public class AllAssetTransactionsPersistent implements AllAssetTransactions {
 
     @Override
     public void remove(UUID id) {
-        repository.deleteById(id);
+        repository.findById(id).ifPresent(row -> {
+            row.setDeletedAt(Instant.now());
+            repository.save(row);
+        });
     }
 }

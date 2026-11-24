@@ -14,7 +14,7 @@ import java.util.UUID;
 @ToString
 @Entity
 @Table(name = "gd_asset")
-public class AssetRow {
+public class AssetRow extends AuditRow {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

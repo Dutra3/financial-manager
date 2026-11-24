@@ -13,7 +13,7 @@ import java.util.UUID;
 @ToString
 @Entity
 @Table(name = "gd_category")
-public class CategoryRow {
+public class CategoryRow extends AuditRow {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

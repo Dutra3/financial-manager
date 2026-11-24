@@ -142,6 +142,8 @@ class AllGoalsPersistentTest {
         entityManager.flush();
 
         allGoals.remove(row.getId());
+        entityManager.flush();
+        entityManager.clear();
 
         assertThat(entityManager.find(GoalRow.class, row.getId())).isNull();
     }
