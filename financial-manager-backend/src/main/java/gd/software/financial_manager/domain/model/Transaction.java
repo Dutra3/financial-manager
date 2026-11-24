@@ -98,6 +98,10 @@ public class Transaction {
         return accountId;
     }
 
+    public void setAccountId(UUID accountId) {
+        this.accountId = accountId;
+    }
+
     public UUID recurringGroupId() {
         return recurringGroupId;
     }

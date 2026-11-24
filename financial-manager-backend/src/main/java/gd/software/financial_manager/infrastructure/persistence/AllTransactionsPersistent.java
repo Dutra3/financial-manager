@@ -16,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -61,8 +62,17 @@ public class AllTransactionsPersistent implements AllTransactions {
     }
 
     @Override
-    public int removeByRecurringGroup(UUID recurringGroupId, UUID userId) {
-        var rows = repository.findByRecurringGroupIdAndUserId(recurringGroupId, userId);
+    public List<Transaction> byRecurringGroup(UUID recurringGroupId, UUID userId) {
+        return repository.findByRecurringGroupIdAndUserId(recurringGroupId, userId).stream()
+                .map(RowToTransaction::convert)
+                .toList();
+    }
+
+    @Override
+    public int removeByRecurringGroup(UUID recurringGroupId, UUID userId, LocalDate fromDate) {
+        var rows = repository.findByRecurringGroupIdAndUserId(recurringGroupId, userId).stream()
+                .filter(row -> fromDate == null || !row.getPaymentDate().isBefore(fromDate))
+                .toList();
         repository.deleteAll(rows);
         return rows.size();
     }

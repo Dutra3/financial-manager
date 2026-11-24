@@ -9,6 +9,9 @@ import gd.software.financial_manager.infrastructure.converts.DtoToTransaction;
 import gd.software.financial_manager.infrastructure.converts.TransactionToDTO;
 import gd.software.financial_manager.infrastructure.converts.TransactionToResponse;
 import gd.software.financial_manager.domain.usecase.transaction.CreateRecurringTransactions;
+import gd.software.financial_manager.domain.usecase.transaction.DeleteRecurringSeries;
+import gd.software.financial_manager.domain.usecase.transaction.UpdateRecurringSeries;
+import gd.software.financial_manager.infrastructure.dtos.RecurringSeriesUpdateDTO;
 import gd.software.financial_manager.infrastructure.dtos.RecurringTransactionDTO;
 import gd.software.financial_manager.infrastructure.dtos.TransactionDTO;
 import gd.software.financial_manager.infrastructure.dtos.TransactionResponse;
@@ -21,9 +24,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -47,6 +53,12 @@ public class TransactionEndpoints {
     @Autowired
     private CreateRecurringTransactions createRecurringTransactions;
 
+    @Autowired
+    private UpdateRecurringSeries updateRecurringSeries;
+
+    @Autowired
+    private DeleteRecurringSeries deleteRecurringSeries;
+
     @PostMapping
     public ResponseEntity<TransactionDTO> save(@Valid @RequestBody TransactionDTO transactionDTO) {
         Transaction transaction = DtoToTransaction.convert(transactionDTO);
@@ -66,6 +78,24 @@ public class TransactionEndpoints {
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(created.stream().map(TransactionToDTO::convert).toList());
+    }
+
+    @PutMapping("/recurring/{groupId}")
+    public ResponseEntity<Map<String, Integer>> updateRecurring(@PathVariable UUID groupId,
+                                                                @Valid @RequestBody RecurringSeriesUpdateDTO dto) {
+        int updated = updateRecurringSeries.use(groupId, SecurityUtils.currentUserId(), dto.name(),
+                dto.description(), dto.amount(), dto.categoryId(), dto.accountId(), dto.fromDate());
+        logger.info("Updated {} transactions in recurring group {}.", updated, groupId);
+        return ResponseEntity.ok(Map.of("updated", updated));
+    }
+
+    @DeleteMapping("/recurring/{groupId}")
+    public ResponseEntity<Map<String, Integer>> deleteRecurring(@PathVariable UUID groupId,
+                                                                @RequestParam(required = false)
+                                                                @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate) {
+        int deleted = deleteRecurringSeries.use(groupId, SecurityUtils.currentUserId(), fromDate);
+        logger.info("Deleted {} transactions in recurring group {}.", deleted, groupId);
+        return ResponseEntity.ok(Map.of("deleted", deleted));
     }
 
     @GetMapping("/{id}")
