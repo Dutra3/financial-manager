@@ -5,23 +5,16 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getMyProfile, updateProfile } from '../../api/profileApi';
 import { logout } from '../../utils/auth';
+import { applyTheme, getStoredTheme, ThemeMode } from '../../utils/theme';
 import "./Header.css";
 
 interface HeaderProps {
     title: string;
 }
 
-const applyTheme = (theme: string) => {
-    document.body.classList.toggle('dark-theme', theme === 'dark');
-    document.body.classList.toggle('light-theme', theme !== 'dark');
-    localStorage.setItem('theme', theme);
-};
-
 const Header: React.FC<HeaderProps> = ({ title }) => {
     const queryClient = useQueryClient();
-    const [isDarkMode, setIsDarkMode] = useState(() => {
-        return localStorage.getItem('theme') === 'dark';
-    });
+    const [isDarkMode, setIsDarkMode] = useState(() => getStoredTheme() === 'dark');
 
     const { data: profile } = useQuery({
         queryKey: ["profile", "me"],
@@ -39,18 +32,18 @@ const Header: React.FC<HeaderProps> = ({ title }) => {
     });
 
     useEffect(() => {
-        applyTheme(localStorage.getItem('theme') || 'light');
+        applyTheme(getStoredTheme());
     }, []);
 
     useEffect(() => {
-        if (profile?.theme) {
-            applyTheme(profile.theme);
+        if (profile?.theme === 'dark' || profile?.theme === 'light') {
+            applyTheme(profile.theme as ThemeMode);
             setIsDarkMode(profile.theme === 'dark');
         }
     }, [profile]);
 
     const toggleTheme = () => {
-        const next = isDarkMode ? 'light' : 'dark';
+        const next: ThemeMode = isDarkMode ? 'light' : 'dark';
         applyTheme(next);
         setIsDarkMode(!isDarkMode);
         themeMutation.mutate(next);
