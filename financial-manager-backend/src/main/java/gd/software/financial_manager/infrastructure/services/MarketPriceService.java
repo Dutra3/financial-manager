@@ -2,6 +2,7 @@ package gd.software.financial_manager.infrastructure.services;
 
 import gd.software.financial_manager.infrastructure.persistence.relational.AssetRow;
 import gd.software.financial_manager.infrastructure.persistence.repository.AssetRepository;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +50,7 @@ public class MarketPriceService {
 
     @Scheduled(initialDelayString = "${market.refresh-initial-delay-ms:60000}",
             fixedDelayString = "${market.refresh-interval-ms:1800000}")
+    @SchedulerLock(name = "marketPriceRefresh", lockAtLeastFor = "PT1M", lockAtMostFor = "PT10M")
     public int refreshPrices() {
         List<AssetRow> assets = assetRepository.findAll().stream()
                 .filter(a -> a.getTicker() != null && !a.getTicker().isBlank())
