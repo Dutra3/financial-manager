@@ -40,6 +40,7 @@ class AllGoalsPersistentTest {
                 .description("Save 6 months")
                 .targetDate(LocalDate.of(2026, 12, 31))
                 .targetAmount(new BigDecimal("50000.00"))
+                .savedAmount(BigDecimal.ZERO)
                 .isAchieved(false)
                 .user(user)
                 .build();
@@ -68,6 +69,7 @@ class AllGoalsPersistentTest {
                 .description("First")
                 .targetDate(LocalDate.of(2026, 6, 1))
                 .targetAmount(new BigDecimal("10000.00"))
+                .savedAmount(BigDecimal.ZERO)
                 .isAchieved(false)
                 .user(user)
                 .build());
@@ -76,6 +78,7 @@ class AllGoalsPersistentTest {
                 .description("Second")
                 .targetDate(LocalDate.of(2027, 1, 1))
                 .targetAmount(new BigDecimal("20000.00"))
+                .savedAmount(BigDecimal.ZERO)
                 .isAchieved(true)
                 .user(user)
                 .build());
@@ -100,6 +103,7 @@ class AllGoalsPersistentTest {
                 .description("Trip to Japan")
                 .targetDate(LocalDate.of(2027, 6, 1))
                 .targetAmount(new BigDecimal("15000.00"))
+                .savedAmount(BigDecimal.ZERO)
                 .isAchieved(false)
                 .user(user)
                 .build());
@@ -131,6 +135,7 @@ class AllGoalsPersistentTest {
                 .description("Test deletion")
                 .targetDate(LocalDate.of(2026, 1, 1))
                 .targetAmount(new BigDecimal("5000.00"))
+                .savedAmount(BigDecimal.ZERO)
                 .isAchieved(false)
                 .user(user)
                 .build());

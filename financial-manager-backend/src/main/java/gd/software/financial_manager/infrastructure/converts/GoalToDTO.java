@@ -7,6 +7,6 @@ public class GoalToDTO {
 
     public static GoalDTO convert(Goal goal) {
         return new GoalDTO(goal.id(), goal.name(), goal.description(), goal.targetDate(),
-                goal.targetAmount(), goal.isAchieved());
+                goal.targetAmount(), goal.savedAmount(), goal.isAchieved());
     }
 }

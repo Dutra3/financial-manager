@@ -54,7 +54,7 @@ class GoalEndpointsTest {
     @Test
     void should_create_goal_and_return_201() throws Exception {
         GoalDTO request = new GoalDTO(null, "Emergency Fund", "Save 6 months",
-                LocalDate.of(2026, 12, 31), new BigDecimal("50000.00"), false);
+                LocalDate.of(2026, 12, 31), new BigDecimal("50000.00"), BigDecimal.ZERO, false);
         Goal saved = new Goal(GOAL_ID, "Emergency Fund", "Save 6 months",
                 LocalDate.of(2026, 12, 31), new BigDecimal("50000.00"), false);
         when(createGoal.use(any(Goal.class))).thenReturn(saved);

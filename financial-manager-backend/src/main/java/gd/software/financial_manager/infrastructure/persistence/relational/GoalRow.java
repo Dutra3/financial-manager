@@ -33,6 +33,9 @@ public class GoalRow {
     @Column(precision = 13, scale = 4, nullable = false)
     private BigDecimal targetAmount;
 
+    @Column(precision = 13, scale = 4, nullable = false)
+    private BigDecimal savedAmount;
+
     @Column(nullable = false)
     private Boolean isAchieved;
 

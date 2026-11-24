@@ -2,10 +2,11 @@ import { useState } from "react";
 import { Header } from "../../components/Header";
 import { SideBar } from "../../components/SideBar";
 import { GoalModal } from "../../components/GoalModal";
-import { getGoals, createGoal, deleteGoal, getCurrentBalance, Goal as GoalType } from "../../api/goalApi";
+import { ContributeGoalModal } from "../../components/ContributeGoalModal";
+import { getGoals, createGoal, deleteGoal, contributeToGoal, getCurrentBalance, Goal as GoalType } from "../../api/goalApi";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Box, Typography, Button, Paper, CircularProgress, LinearProgress, IconButton, Tooltip } from "@mui/material";
-import { FiPlusCircle, FiTrash2 } from "react-icons/fi";
+import { FiPlusCircle, FiTrash2, FiDollarSign } from "react-icons/fi";
 import "./Goals.css";
 import { getUserId } from "../../utils/auth";
 import { useUserName } from "../../hooks/useUserName";
@@ -17,6 +18,7 @@ const Goals = () => {
     const name = useUserName();
     const queryClient = useQueryClient();
     const [modalOpen, setModalOpen] = useState(false);
+    const [contributeGoal, setContributeGoal] = useState<GoalType | null>(null);
 
     const { data: goals = [], isLoading: goalsLoading } = useQuery<GoalType[]>({
         queryKey: ["goals", getUserId()],
@@ -44,6 +46,19 @@ const Goals = () => {
             queryClient.invalidateQueries({ queryKey: ["goals"] });
         },
     });
+
+    const contributeMutation = useMutation({
+        mutationFn: ({ id, amount, description }: { id: string; amount: number; description: string }) =>
+            contributeToGoal(id, { amount, description: description || null }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["goals"] });
+            queryClient.invalidateQueries({ queryKey: ["transactions"] });
+        },
+    });
+
+    const handleContribute = async (goalId: string, amount: number, description: string) => {
+        await contributeMutation.mutateAsync({ id: goalId, amount, description });
+    };
 
     const handleCreate = async (name: string, description: string, targetDate: string | null, targetAmount: number, isAchieved: boolean) => {
         await createMutation.mutateAsync({
@@ -94,8 +109,9 @@ const Goals = () => {
                 ) : (
                     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                         {goals.map((goal) => {
-                            const progress = currentBalance > 0 && goal.targetAmount > 0
-                                ? Math.min((currentBalance / goal.targetAmount) * 100, 100)
+                            const saved = goal.savedAmount ?? 0;
+                            const progress = goal.targetAmount > 0
+                                ? Math.min((saved / goal.targetAmount) * 100, 100)
                                 : 0;
                             return (
                                 <Paper key={goal.id} sx={{ padding: 3, backgroundColor: "var(--primary-color)" }}>
@@ -110,19 +126,26 @@ const Goals = () => {
                                                 </Typography>
                                             )}
                                             <Typography sx={{ color: "var(--text-color)", marginTop: 1 }}>
-                                                Target: {formatCurrency(goal.targetAmount)} · Due: {formatDate(goal.targetDate)}
+                                                Target: {formatCurrency(goal.targetAmount)} · Saved: {formatCurrency(saved)} · Due: {formatDate(goal.targetDate)}
                                             </Typography>
                                         </Box>
-                                        <Tooltip title="Delete goal">
-                                            <IconButton onClick={() => deleteMutation.mutate(goal.id)} size="small">
-                                                <FiTrash2 color="var(--text-color)" />
-                                            </IconButton>
-                                        </Tooltip>
+                                        <Box sx={{ display: "flex", gap: 0.5 }}>
+                                            <Tooltip title="Add contribution">
+                                                <IconButton onClick={() => setContributeGoal(goal)} size="small">
+                                                    <FiDollarSign color="var(--text-color)" />
+                                                </IconButton>
+                                            </Tooltip>
+                                            <Tooltip title="Delete goal">
+                                                <IconButton onClick={() => deleteMutation.mutate(goal.id)} size="small">
+                                                    <FiTrash2 color="var(--text-color)" />
+                                                </IconButton>
+                                            </Tooltip>
+                                        </Box>
                                     </Box>
                                     <Box sx={{ marginTop: 2 }}>
                                         <Box sx={{ display: "flex", justifyContent: "space-between", marginBottom: 0.5 }}>
                                             <Typography sx={{ color: "var(--text-color)", fontSize: "0.85rem" }}>
-                                                Progress: {formatCurrency(currentBalance)} / {formatCurrency(goal.targetAmount)}
+                                                Progress: {formatCurrency(saved)} / {formatCurrency(goal.targetAmount)}
                                             </Typography>
                                             <Typography sx={{ color: "var(--text-color)", fontSize: "0.85rem", fontWeight: "bold" }}>
                                                 {progress.toFixed(1)}%
@@ -152,6 +175,12 @@ const Goals = () => {
                 open={modalOpen}
                 onClose={() => setModalOpen(false)}
                 onSubmit={handleCreate}
+            />
+            <ContributeGoalModal
+                open={contributeGoal !== null}
+                goal={contributeGoal}
+                onClose={() => setContributeGoal(null)}
+                onSubmit={handleContribute}
             />
         </main>
     );

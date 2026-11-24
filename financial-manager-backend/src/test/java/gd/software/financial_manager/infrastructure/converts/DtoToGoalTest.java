@@ -17,7 +17,7 @@ class DtoToGoalTest {
     @Test
     void should_convert_dto_to_goal() {
         GoalDTO dto = new GoalDTO(ID, "Emergency Fund", "Save 6 months",
-                LocalDate.of(2026, 12, 31), new BigDecimal("50000.00"), false);
+                LocalDate.of(2026, 12, 31), new BigDecimal("50000.00"), BigDecimal.ZERO, false);
 
         Goal goal = DtoToGoal.convert(dto);
 
@@ -32,7 +32,7 @@ class DtoToGoalTest {
     @Test
     void should_default_isAchieved_to_false_when_null() {
         GoalDTO dto = new GoalDTO(ID, "Vacation", "Trip to Japan",
-                LocalDate.of(2027, 6, 1), new BigDecimal("15000.00"), null);
+                LocalDate.of(2027, 6, 1), new BigDecimal("15000.00"), null, null);
 
         Goal goal = DtoToGoal.convert(dto);
 

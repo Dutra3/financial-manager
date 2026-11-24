@@ -1,12 +1,14 @@
 package gd.software.financial_manager.infrastructure.controllers.goal;
 
 import gd.software.financial_manager.domain.model.Goal;
+import gd.software.financial_manager.domain.usecase.goal.ContributeToGoal;
 import gd.software.financial_manager.domain.usecase.goal.CreateGoal;
 import gd.software.financial_manager.domain.usecase.goal.CurrentBalance;
 import gd.software.financial_manager.domain.usecase.goal.DeleteGoal;
 import gd.software.financial_manager.domain.usecase.goal.FetchGoals;
 import gd.software.financial_manager.infrastructure.converts.DtoToGoal;
 import gd.software.financial_manager.infrastructure.converts.GoalToDTO;
+import gd.software.financial_manager.infrastructure.dtos.ContributionDTO;
 import gd.software.financial_manager.infrastructure.dtos.GoalDTO;
 import gd.software.financial_manager.infrastructure.utils.SecurityUtils;
 import jakarta.validation.Valid;
@@ -39,6 +41,9 @@ public class GoalEndpoints {
     @Autowired
     private CurrentBalance currentBalance;
 
+    @Autowired
+    private ContributeToGoal contributeToGoal;
+
     @PostMapping
     public ResponseEntity<GoalDTO> save(@Valid @RequestBody GoalDTO goalDTO) {
         Goal goal = DtoToGoal.convert(goalDTO);
@@ -58,6 +63,12 @@ public class GoalEndpoints {
     public ResponseEntity<Void> deleteGoal(@PathVariable UUID id) {
         deleteGoal.use(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/contribute")
+    public ResponseEntity<GoalDTO> contribute(@PathVariable UUID id, @Valid @RequestBody ContributionDTO dto) {
+        Goal updated = contributeToGoal.use(id, dto.amount(), dto.accountId(), dto.date(), dto.description());
+        return ResponseEntity.ok(GoalToDTO.convert(updated));
     }
 
     @GetMapping("/balance/{userId}")

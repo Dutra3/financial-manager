@@ -13,5 +13,6 @@ public record GoalDTO(
         String description,
         LocalDate targetDate,
         @NotNull BigDecimal targetAmount,
+        BigDecimal savedAmount,
         Boolean isAchieved
 ) {}

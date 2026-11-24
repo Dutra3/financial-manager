@@ -7,6 +7,7 @@ public class DtoToGoal {
 
     public static Goal convert(GoalDTO dto) {
         return new Goal(dto.id(), dto.name(), dto.description(), dto.targetDate(),
-                dto.targetAmount(), dto.isAchieved() != null ? dto.isAchieved() : false);
+                dto.targetAmount(), dto.savedAmount(),
+                dto.isAchieved() != null ? dto.isAchieved() : false);
     }
 }

@@ -13,6 +13,7 @@ public class GoalToRow {
                 .description(goal.description())
                 .targetDate(goal.targetDate())
                 .targetAmount(goal.targetAmount())
+                .savedAmount(goal.savedAmount())
                 .isAchieved(goal.isAchieved());
 
         if (goal.userId() != null) {

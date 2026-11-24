@@ -6,7 +6,15 @@ export interface Goal {
     description: string,
     targetDate: string,
     targetAmount: number,
+    savedAmount: number,
     isAchieved: boolean
+};
+
+export interface Contribution {
+    amount: number,
+    accountId?: string | null,
+    date?: string | null,
+    description?: string | null
 };
 
 export const getGoals = async (userId: string) => {
@@ -21,6 +29,11 @@ export const createGoal = async (goal: Goal) => {
 
 export const deleteGoal = async (id: string) => {
     const response = await apiClient.delete(`/goals/${id}`);
+    return response.data;
+};
+
+export const contributeToGoal = async (id: string, contribution: Contribution) => {
+    const response = await apiClient.post(`/goals/${id}/contribute`, contribution);
     return response.data;
 };
 

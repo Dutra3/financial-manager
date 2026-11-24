@@ -13,7 +13,7 @@ const DashboardGoals = () => {
         retry: false,
     });
 
-    const { data: currentBalance = 0, isLoading } = useQuery<number>({
+    const { isLoading } = useQuery<number>({
         queryKey: ["currentBalance", getUserId()],
         queryFn: () => getCurrentBalance(getUserId()),
         retry: false,
@@ -36,9 +36,9 @@ const DashboardGoals = () => {
     }
 
     const achievedGoals = goals.filter(g => {
-        const progress = currentBalance > 0 && g.targetAmount > 0
-            ? (currentBalance / g.targetAmount) * 100 : 0;
-        return progress >= 100;
+        const progress = g.targetAmount > 0
+            ? ((g.savedAmount ?? 0) / g.targetAmount) * 100 : 0;
+        return progress >= 100 || g.isAchieved;
     });
 
     return (
@@ -56,9 +56,10 @@ const DashboardGoals = () => {
 
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                 {goals.slice(0, 3).map((goal) => {
-                    const progress = currentBalance > 0 && goal.targetAmount > 0
-                        ? Math.min((currentBalance / goal.targetAmount) * 100, 100) : 0;
-                    const isAchieved = progress >= 100;
+                    const saved = goal.savedAmount ?? 0;
+                    const progress = goal.targetAmount > 0
+                        ? Math.min((saved / goal.targetAmount) * 100, 100) : 0;
+                    const isAchieved = progress >= 100 || goal.isAchieved;
                     return (
                         <Box key={goal.id}>
                             <Box sx={{ display: "flex", justifyContent: "space-between", marginBottom: 0.5 }}>
@@ -82,7 +83,7 @@ const DashboardGoals = () => {
                                 }}
                             />
                             <Typography sx={{ color: "var(--text-color)", fontSize: "0.8rem", opacity: 0.7, marginTop: 0.5 }}>
-                                {formatCurrency(currentBalance)} / {formatCurrency(goal.targetAmount)}
+                                {formatCurrency(saved)} / {formatCurrency(goal.targetAmount)}
                             </Typography>
                         </Box>
                     );
