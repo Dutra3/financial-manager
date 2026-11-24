@@ -7,7 +7,7 @@ import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalance
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
 import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined';
-import { getBudgetAlerts } from '../../api/budgetApi';
+import { getBudgetAlerts, BudgetAlert } from '../../api/budgetApi';
 import { getUserId } from '../../utils/auth';
 import "./SideBar.css";
 
@@ -26,7 +26,7 @@ const NAV_ITEMS = [
 
 const SideBar: React.FC<SideBarProps> = ({ page }) => {
     const now = new Date();
-    const { data: alerts = [] } = useQuery({
+    const { data: alerts = [] } = useQuery<BudgetAlert[]>({
         queryKey: ["budgetAlerts", getUserId(), now.getMonth() + 1, now.getFullYear()],
         queryFn: () => getBudgetAlerts(getUserId(), now.getMonth() + 1, now.getFullYear()),
         retry: false,

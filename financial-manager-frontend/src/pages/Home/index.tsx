@@ -10,6 +10,7 @@ import { RecentTransactions } from "../../components/RecentTransactions";
 import { VisualReports } from "../../components/VisualReports";
 import { DashboardGoals } from "../../components/DashboardGoals";
 import { DashboardBudgetAlerts } from "../../components/DashboardBudgetAlerts";
+import { CashFlowProjection } from "../../components/CashFlowProjection";
 import { useDashboardData } from "../../hooks/useDashboardData";
 import { useMonthlyData } from "../../hooks/useMonthlyData";
 import { computeKpis } from "../../hooks/useDashboardKpis";
@@ -51,6 +52,7 @@ const Home = () => {
                         />
                         <DashboardGoals />
                         <DashboardBudgetAlerts />
+                        <CashFlowProjection balance={balance} transactions={transactions} currency={currency} />
                         <VisualReports
                             transactions={transactions}
                             monthlyData={monthlyData}
