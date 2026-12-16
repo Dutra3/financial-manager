@@ -20,10 +20,15 @@ public interface TransactionRepository extends JpaRepository<TransactionRow, UUI
 
     Page<TransactionRow> findByUserId(UUID id, Pageable pageable);
 
+    // Excludes the internal "Transfer" category (see TransferBetweenAccounts):
+    // moving money between a user's own accounts is not income or expense,
+    // and counting both legs would inflate credits and debits in dashboards
+    // even though they net out to zero.
     @Query(value = """
             SELECT transaction.amount FROM TransactionRow transaction
             WHERE transaction.user.id = :id
             AND transaction.category.type = :type
+            AND transaction.category.name <> 'Transfer'
             """)
     List<BigDecimal> findByUserIdAndType(@Param("id") UUID id, @Param("type") CategoryTypeRow type);
 }

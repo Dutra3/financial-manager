@@ -132,4 +132,57 @@ class TransactionRepositoryTest {
 
         assertThat(amounts).isEmpty();
     }
+
+    @Test
+    void should_exclude_transfer_category_from_amounts_by_type() {
+        UserRow user = entityManager.persist(UserRow.builder()
+                .email("transfer@test.com")
+                .password("encoded")
+                .build());
+        CategoryRow debitCategory = entityManager.persist(CategoryRow.builder()
+                .name("Food")
+                .type(CategoryTypeRow.DEBIT)
+                .build());
+        CategoryRow transferDebitCategory = entityManager.persist(CategoryRow.builder()
+                .name("Transfer")
+                .type(CategoryTypeRow.DEBIT)
+                .build());
+        CategoryRow transferCreditCategory = entityManager.persist(CategoryRow.builder()
+                .name("Transfer")
+                .type(CategoryTypeRow.CREDIT)
+                .build());
+        entityManager.persist(TransactionRow.builder()
+                .name("Lunch")
+                .description("Restaurant")
+                .amount(new BigDecimal("50.00"))
+                .paymentDate(LocalDate.of(2025, 1, 10))
+                .category(debitCategory)
+                .user(user)
+                .build());
+        entityManager.persist(TransactionRow.builder()
+                .name("Transfer to savings")
+                .description(null)
+                .amount(new BigDecimal("1000.00"))
+                .paymentDate(LocalDate.of(2025, 1, 12))
+                .category(transferDebitCategory)
+                .user(user)
+                .build());
+        entityManager.persist(TransactionRow.builder()
+                .name("Transfer from checking")
+                .description(null)
+                .amount(new BigDecimal("1000.00"))
+                .paymentDate(LocalDate.of(2025, 1, 12))
+                .category(transferCreditCategory)
+                .user(user)
+                .build());
+        entityManager.flush();
+        entityManager.clear();
+
+        List<BigDecimal> debitAmounts = transactionRepository.findByUserIdAndType(user.getId(), CategoryTypeRow.DEBIT);
+        List<BigDecimal> creditAmounts = transactionRepository.findByUserIdAndType(user.getId(), CategoryTypeRow.CREDIT);
+
+        assertThat(debitAmounts).hasSize(1);
+        assertThat(debitAmounts.get(0)).isEqualByComparingTo("50.00");
+        assertThat(creditAmounts).isEmpty();
+    }
 }
