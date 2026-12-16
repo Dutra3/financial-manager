@@ -6,6 +6,7 @@ import gd.software.financial_manager.infrastructure.persistence.repository.Passw
 import gd.software.financial_manager.infrastructure.persistence.repository.UserRepository;
 import gd.software.financial_manager.infrastructure.services.EmailService;
 import gd.software.financial_manager.infrastructure.utils.PasswordValidator;
+import gd.software.financial_manager.infrastructure.utils.RefreshTokenService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -25,12 +26,14 @@ public class PasswordResetService {
     private final PasswordResetTokenRepository tokenRepository;
     private final UserRepository userRepository;
     private final EmailService emailService;
+    private final RefreshTokenService refreshTokenService;
 
     public PasswordResetService(PasswordResetTokenRepository tokenRepository, UserRepository userRepository,
-                                EmailService emailService) {
+                                EmailService emailService, RefreshTokenService refreshTokenService) {
         this.tokenRepository = tokenRepository;
         this.userRepository = userRepository;
         this.emailService = emailService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     @Transactional
@@ -67,6 +70,17 @@ public class PasswordResetService {
 
         row.setUsed(true);
         tokenRepository.save(row);
+
+        // A successful reset should invalidate anything else tied to the old
+        // credentials: other still-valid reset tokens for this user (so a
+        // second leaked/forwarded link can't be redeemed afterwards) and all
+        // active sessions (so a session hijacked before the reset is cut off).
+        tokenRepository.findAllByUserAndUsedFalse(user).forEach(other -> {
+            other.setUsed(true);
+            tokenRepository.save(other);
+        });
+        refreshTokenService.revokeAll(user);
+
         logger.info("Password reset completed for user {}.", user.getId());
     }
 

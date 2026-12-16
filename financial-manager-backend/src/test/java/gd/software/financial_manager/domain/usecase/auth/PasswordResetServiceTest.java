@@ -5,6 +5,7 @@ import gd.software.financial_manager.infrastructure.persistence.relational.UserR
 import gd.software.financial_manager.infrastructure.persistence.repository.PasswordResetTokenRepository;
 import gd.software.financial_manager.infrastructure.persistence.repository.UserRepository;
 import gd.software.financial_manager.infrastructure.services.EmailService;
+import gd.software.financial_manager.infrastructure.utils.RefreshTokenService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -12,9 +13,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -31,6 +34,9 @@ class PasswordResetServiceTest {
 
     @Mock
     private EmailService emailService;
+
+    @Mock
+    private RefreshTokenService refreshTokenService;
 
     @InjectMocks
     private PasswordResetService passwordResetService;
@@ -79,12 +85,31 @@ class PasswordResetServiceTest {
         UserRow user = user();
         PasswordResetTokenRow row = token(user, false, LocalDateTime.now().plusMinutes(10));
         when(tokenRepository.findByTokenHash(anyString())).thenReturn(Optional.of(row));
+        when(tokenRepository.findAllByUserAndUsedFalse(user)).thenReturn(List.of());
 
         passwordResetService.resetPassword("some-token", STRONG_PASSWORD);
 
         verify(userRepository).save(user);
         assert row.getUsed();
         verify(tokenRepository).save(row);
+    }
+
+    @Test
+    void should_revoke_sessions_and_other_pending_tokens_on_reset() {
+        UserRow user = user();
+        PasswordResetTokenRow redeemed = token(user, false, LocalDateTime.now().plusMinutes(10));
+        PasswordResetTokenRow stillPending = token(user, false, LocalDateTime.now().plusMinutes(20));
+        when(tokenRepository.findByTokenHash(anyString())).thenReturn(Optional.of(redeemed));
+        when(tokenRepository.findAllByUserAndUsedFalse(user)).thenReturn(List.of(stillPending));
+
+        passwordResetService.resetPassword("some-token", STRONG_PASSWORD);
+
+        assertThat(stillPending.getUsed())
+                .as("other unredeemed reset tokens for the same user must be invalidated")
+                .isTrue();
+        verify(tokenRepository).save(stillPending);
+        verify(refreshTokenService)
+                .revokeAll(user);
     }
 
     @Test
