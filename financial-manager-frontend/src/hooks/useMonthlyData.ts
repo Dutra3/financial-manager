@@ -8,28 +8,38 @@ export interface MonthlyData {
     expenses: number;
 }
 
-const groupByMonth = (transactions: TransactionResponse[]): MonthlyData[] => {
-    const map = new Map<string, MonthlyData>();
+// Internal transfers between a user's own accounts are tagged with this
+// category (see backend TransferBetweenAccounts). They move money but are
+// neither income nor expense, so they must not inflate monthly totals.
+const TRANSFER_CATEGORY = "Transfer";
 
-    transactions.forEach((t) => {
-        const date = new Date(t.paymentDate);
-        const monthKey = date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-        const existing = map.get(monthKey) || { month: monthKey, income: 0, expenses: 0 };
+interface MonthlyBucket extends MonthlyData {
+    sortKey: string;
+}
 
-        if (t.type === "CREDIT") {
-            existing.income += t.amount || 0;
-        } else {
-            existing.expenses += t.amount || 0;
-        }
+export const groupByMonth = (transactions: TransactionResponse[]): MonthlyData[] => {
+    const map = new Map<string, MonthlyBucket>();
 
-        map.set(monthKey, existing);
-    });
+    transactions
+        .filter((t) => t.category !== TRANSFER_CATEGORY)
+        .forEach((t) => {
+            const date = new Date(t.paymentDate);
+            const sortKey = `${date.getFullYear()}-${String(date.getMonth()).padStart(2, "0")}`;
+            const monthLabel = date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+            const existing = map.get(sortKey) || { month: monthLabel, income: 0, expenses: 0, sortKey };
 
-    return Array.from(map.values()).sort((a, b) => {
-        const [aMonth] = a.month.split(" ");
-        const [bMonth] = b.month.split(" ");
-        return new Date(aMonth + " 1").getTime() - new Date(bMonth + " 1").getTime();
-    });
+            if (t.type === "CREDIT") {
+                existing.income += t.amount || 0;
+            } else {
+                existing.expenses += t.amount || 0;
+            }
+
+            map.set(sortKey, existing);
+        });
+
+    return Array.from(map.values())
+        .sort((a, b) => a.sortKey.localeCompare(b.sortKey))
+        .map(({ month, income, expenses }) => ({ month, income, expenses }));
 };
 
 export const useMonthlyData = () => {

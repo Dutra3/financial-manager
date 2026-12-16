@@ -12,8 +12,15 @@ const getMonthKey = (dateStr: string) => {
     return `${date.getFullYear()}-${date.getMonth()}`;
 };
 
+// Internal transfers between a user's own accounts are tagged with this
+// category (see backend TransferBetweenAccounts). They move money but are
+// neither income nor expense, so they must not skew these KPIs.
+const TRANSFER_CATEGORY = "Transfer";
+
 export const computeKpis = (transactions: TransactionResponse[]): KpisData => {
-    if (transactions.length === 0) {
+    const relevant = transactions.filter((t) => t.category !== TRANSFER_CATEGORY);
+
+    if (relevant.length === 0) {
         return { savingsRate: 0, avgMonthlyExpense: 0, topCategory: null, monthComparison: null };
     }
 
@@ -21,7 +28,7 @@ export const computeKpis = (transactions: TransactionResponse[]): KpisData => {
     const monthlyMap = new Map<string, { income: number; expenses: number }>();
     const categoryMap = new Map<string, number>();
 
-    transactions.forEach((t) => {
+    relevant.forEach((t) => {
         const key = getMonthKey(t.paymentDate);
         const existing = monthlyMap.get(key) || { income: 0, expenses: 0 };
 
