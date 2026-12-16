@@ -26,6 +26,12 @@ public class CreateTransaction {
 
     public Transaction use(Transaction transaction) {
         logger.info("Create transaction {}", transaction.name());
+
+        // Never trust a client-supplied id on create: if it collided with an
+        // existing row the persistence layer would overwrite that row's
+        // content (keeping only its original owner), which is an IDOR vector.
+        transaction.setId(null);
+
         Optional<Category> category = allCategories.by(transaction.category().id());
         category.ifPresentOrElse(
             transaction::setCategory, () -> {

@@ -8,6 +8,7 @@ import gd.software.financial_manager.domain.usecase.collections.AllTransactions;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -62,6 +63,24 @@ class TransactionUseCasesTest {
         assertThat(result).isEqualTo(saved);
         verify(allCategories).by(CATEGORY_ID);
         verify(allTransactions).save(input);
+    }
+
+    @Test
+    void createTransaction_should_ignore_client_supplied_id() {
+        UUID otherUsersTransactionId = UUID.randomUUID();
+        Category category = new Category(CATEGORY_ID, "Food", CategoryType.DEBIT);
+        Transaction input = new Transaction(otherUsersTransactionId, "Lunch", "Restaurant",
+                new BigDecimal("50.00"), LocalDate.of(2025, 1, 10), category);
+        when(allCategories.by(CATEGORY_ID)).thenReturn(Optional.of(category));
+        when(allTransactions.save(any(Transaction.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        createTransaction.use(input);
+
+        ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
+        verify(allTransactions).save(captor.capture());
+        assertThat(captor.getValue().id())
+                .as("create must never persist a client-supplied id, or it could overwrite another user's row")
+                .isNull();
     }
 
     @Test

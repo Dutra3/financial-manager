@@ -90,6 +90,10 @@ public class Transaction {
         this.paymentDate = paymentDate;
     }
 
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
     public void setUserId(UUID userId) {
         this.userId = userId;
     }
