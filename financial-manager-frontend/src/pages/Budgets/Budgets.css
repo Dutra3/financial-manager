@@ -19,6 +19,12 @@
     margin-right: auto;
 }
 
+.budgets-content > .header-container {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+}
+
 @media (max-width: 768px) {
     .budgets-content {
         margin-left: 0;

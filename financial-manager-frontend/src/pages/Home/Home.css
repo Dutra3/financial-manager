@@ -19,6 +19,15 @@
     margin-right: auto;
 }
 
+/* The header is fixed and already spans the full width on its own; the
+   max-width/auto-margin rule above was fighting that and clipping it
+   short of the right edge on wide viewports. */
+.home-content > .header-container {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+}
+
 .dashboard-error {
     color: #f44336;
     font-size: 0.9rem;

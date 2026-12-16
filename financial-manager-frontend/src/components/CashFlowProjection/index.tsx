@@ -13,7 +13,7 @@ interface CashFlowProjectionProps {
     currency: Currency;
 }
 
-const monthlyNet = (transactions: TransactionResponse[]): number[] => {
+export const monthlyNet = (transactions: TransactionResponse[]): number[] => {
     const map = new Map<string, number>();
     transactions.forEach((t) => {
         const key = `${t.paymentDate.slice(0, 7)}`;

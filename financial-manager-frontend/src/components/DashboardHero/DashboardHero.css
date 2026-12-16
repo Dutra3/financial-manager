@@ -1,0 +1,66 @@
+.dashboard-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.dashboard-hero-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.dashboard-hero-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-color);
+    opacity: 0.6;
+}
+
+.dashboard-hero-amount {
+    font-size: 2.75rem;
+    font-weight: 700;
+    color: var(--text-color);
+    line-height: 1.1;
+}
+
+.dashboard-hero-networth {
+    font-size: 0.9rem;
+    color: var(--text-color);
+    opacity: 0.7;
+    margin-top: 4px;
+}
+
+.dashboard-hero-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 220px;
+}
+
+.dashboard-hero-actions .MuiFormControl-root {
+    margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+    .dashboard-hero {
+        padding: 20px 16px;
+        margin-bottom: 16px;
+    }
+
+    .dashboard-hero-amount {
+        font-size: 2rem;
+    }
+
+    .dashboard-hero-actions {
+        min-width: 0;
+        width: 100%;
+    }
+}

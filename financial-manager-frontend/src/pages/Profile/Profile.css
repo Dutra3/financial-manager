@@ -19,6 +19,12 @@
     margin-right: auto;
 }
 
+.profile-content > .header-container {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+}
+
 .profile-info {
     max-width: 900px;
     margin: 0 auto;

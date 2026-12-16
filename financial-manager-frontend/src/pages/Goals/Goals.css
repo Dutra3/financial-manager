@@ -19,6 +19,12 @@
     margin-right: auto;
 }
 
+.goals-content > .header-container {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+}
+
 @media (max-width: 768px) {
     .goals-content {
         margin-left: 0;
