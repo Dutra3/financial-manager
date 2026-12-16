@@ -51,10 +51,14 @@ public class FetchPortfolio {
     }
 
     private PortfolioPosition toPosition(List<AssetTransaction> group) {
-        BigDecimal buyQty = BigDecimal.ZERO;
-        BigDecimal buyCost = BigDecimal.ZERO;
+        // Weighted-average cost basis of the currently open lot only: BUY
+        // grows both quantity and cost basis; SELL removes the proportional
+        // share of the cost basis at the average price *at that moment*,
+        // not at the sale price. This way a full sell resets the position
+        // to zero cost, so a later re-buy opens a fresh average instead of
+        // blending with a lot that was already closed out.
         BigDecimal quantity = BigDecimal.ZERO;
-        BigDecimal invested = BigDecimal.ZERO;
+        BigDecimal costBasis = BigDecimal.ZERO;
         BigDecimal dividends = BigDecimal.ZERO;
         BigDecimal realizedPnL = BigDecimal.ZERO;
 
@@ -72,26 +76,33 @@ public class FetchPortfolio {
             BigDecimal price = t.price() != null ? t.price() : BigDecimal.ZERO;
             if (t.type() == AssetTransactionType.BUY) {
                 quantity = quantity.add(qty);
-                buyQty = buyQty.add(qty);
-                buyCost = buyCost.add(qty.multiply(price));
-                invested = invested.add(qty.multiply(price));
+                costBasis = costBasis.add(qty.multiply(price));
             } else if (t.type() == AssetTransactionType.SELL) {
-                quantity = quantity.subtract(qty);
-                invested = invested.subtract(qty.multiply(price));
-                BigDecimal currentAvg = buyQty.signum() > 0
-                        ? buyCost.divide(buyQty, 4, RoundingMode.HALF_UP)
+                BigDecimal avgBeforeSale = quantity.signum() > 0
+                        ? costBasis.divide(quantity, 4, RoundingMode.HALF_UP)
                         : BigDecimal.ZERO;
-                realizedPnL = realizedPnL.add(qty.multiply(price.subtract(currentAvg)));
+                BigDecimal costRemoved = qty.multiply(avgBeforeSale);
+
+                realizedPnL = realizedPnL.add(qty.multiply(price.subtract(avgBeforeSale)));
+                quantity = quantity.subtract(qty);
+                costBasis = costBasis.subtract(costRemoved);
+
+                if (quantity.signum() <= 0) {
+                    // Fully closed out: don't let rounding leave a residual
+                    // cost basis dangling on a zero (or negative) quantity.
+                    quantity = BigDecimal.ZERO;
+                    costBasis = BigDecimal.ZERO;
+                }
             } else if (t.type() == AssetTransactionType.DIVIDEND) {
                 dividends = dividends.add(qty.multiply(price));
             }
         }
 
-        BigDecimal averagePrice = buyQty.signum() > 0
-                ? buyCost.divide(buyQty, 4, RoundingMode.HALF_UP)
+        BigDecimal averagePrice = quantity.signum() > 0
+                ? costBasis.divide(quantity, 4, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO;
 
-        return new PortfolioPosition(group.get(0).asset(), quantity, averagePrice, invested,
+        return new PortfolioPosition(group.get(0).asset(), quantity, averagePrice, costBasis,
                 dividends, realizedPnL);
     }
 }

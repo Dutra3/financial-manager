@@ -92,6 +92,46 @@ class FetchPortfolioTest {
     }
 
     @Test
+    void should_reset_average_price_after_fully_selling_and_rebuying() {
+        Asset petr = asset("PETR4", "100.00");
+        when(allAssetTransactions.allBy(USER_ID)).thenReturn(List.of(
+                tx(petr, AssetTransactionType.BUY, "10", "10.00", LocalDate.of(2025, 1, 1)),
+                tx(petr, AssetTransactionType.SELL, "10", "15.00", LocalDate.of(2025, 2, 1)),
+                tx(petr, AssetTransactionType.BUY, "10", "30.00", LocalDate.of(2025, 3, 1))));
+
+        List<PortfolioPosition> positions = fetchPortfolio.byUser(USER_ID);
+
+        assertThat(positions).hasSize(1);
+        PortfolioPosition p = positions.get(0);
+        // The first lot was fully closed out before the new buy, so the
+        // average price must reflect only the still-open lot (30.00), not a
+        // blend with the already-sold one ((10*10 + 10*30) / 20 = 20.00).
+        assertThat(p.averagePrice())
+                .as("average price must not blend cost from a fully closed-out lot")
+                .isEqualByComparingTo("30.00");
+        assertThat(p.quantity()).isEqualByComparingTo("10");
+        assertThat(p.totalInvested()).isEqualByComparingTo("300.00");
+        // realized on the full sell: 10 * (15.00 - 10.00) = 50.00
+        assertThat(p.realizedPnL()).isEqualByComparingTo("50.00");
+    }
+
+    @Test
+    void should_never_let_invested_go_negative_on_profitable_sell() {
+        Asset petr = asset("PETR4", "100.00");
+        when(allAssetTransactions.allBy(USER_ID)).thenReturn(List.of(
+                tx(petr, AssetTransactionType.BUY, "10", "10.00", LocalDate.of(2025, 1, 1)),
+                tx(petr, AssetTransactionType.SELL, "5", "60.00", LocalDate.of(2025, 2, 1))));
+
+        List<PortfolioPosition> positions = fetchPortfolio.byUser(USER_ID);
+
+        PortfolioPosition p = positions.get(0);
+        // totalInvested must drop by the cost basis freed (5 * 10.00 = 50),
+        // not by the sale proceeds (5 * 60.00), which would make it negative.
+        assertThat(p.totalInvested()).isEqualByComparingTo("50.00");
+        assertThat(p.realizedPnL()).isEqualByComparingTo("250.00");
+    }
+
+    @Test
     void should_compute_allocation_by_asset_type() {
         Asset petr = asset("PETR4", "40.00");
         Asset mxrf = new Asset(UUID.randomUUID(), "MXRF11", "Maxi", AssetType.REIT, null, null,
