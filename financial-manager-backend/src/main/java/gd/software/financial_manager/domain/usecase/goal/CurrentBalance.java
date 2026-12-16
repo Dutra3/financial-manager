@@ -30,7 +30,7 @@ public class CurrentBalance {
     public BigDecimal forUser(UUID userId) {
         logger.info("Calculating current balance for user {}.", userId);
 
-        Profile profile = allProfiles.byId(userId)
+        Profile profile = allProfiles.byUserId(userId)
                 .orElseThrow(() -> new EntityNotFoundException("Profile not found for user " + userId));
 
         List<Transaction> transactions = allTransactions.allBy(userId);

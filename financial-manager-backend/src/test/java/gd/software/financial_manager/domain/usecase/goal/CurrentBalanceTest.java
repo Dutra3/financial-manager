@@ -40,9 +40,11 @@ class CurrentBalanceTest {
 
     @Test
     void currentBalance_should_calculate_initialBalance_plus_credits_minus_debits() {
+        // Profile has its own primary key, distinct from the owning user's id —
+        // the lookup must go through byUserId, not byId(userId).
         Profile profile = new Profile(UUID.randomUUID(), "Test", "Dev",
                 new BigDecimal("1000.00"), 5, new BigDecimal("1000.00"), new BigDecimal("5000.00"));
-        when(allProfiles.byId(USER_ID)).thenReturn(Optional.of(profile));
+        when(allProfiles.byUserId(USER_ID)).thenReturn(Optional.of(profile));
 
         Category creditCat = new Category(CATEGORY_ID, "Salary", CategoryType.CREDIT);
         Category debitCat = new Category(UUID.randomUUID(), "Food", CategoryType.DEBIT);
@@ -62,7 +64,7 @@ class CurrentBalanceTest {
     void currentBalance_should_return_initialBalance_when_no_transactions() {
         Profile profile = new Profile(UUID.randomUUID(), "Test", "Dev",
                 new BigDecimal("2500.00"), 5, new BigDecimal("2500.00"), new BigDecimal("10000.00"));
-        when(allProfiles.byId(USER_ID)).thenReturn(Optional.of(profile));
+        when(allProfiles.byUserId(USER_ID)).thenReturn(Optional.of(profile));
         when(allTransactions.allBy(USER_ID)).thenReturn(List.of());
 
         BigDecimal balance = currentBalance.forUser(USER_ID);
@@ -72,7 +74,7 @@ class CurrentBalanceTest {
 
     @Test
     void currentBalance_should_throw_when_profile_not_found() {
-        when(allProfiles.byId(USER_ID)).thenReturn(Optional.empty());
+        when(allProfiles.byUserId(USER_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> currentBalance.forUser(USER_ID))
                 .isInstanceOf(EntityNotFoundException.class)
