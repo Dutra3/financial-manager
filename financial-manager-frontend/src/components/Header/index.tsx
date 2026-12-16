@@ -55,6 +55,9 @@ const Header: React.FC<HeaderProps> = ({ title }) => {
 
     return (
         <div className="header-container">
+            <div className="header-brand">
+                <span>FM</span>
+            </div>
             <div className="header-title">
                 <h2>{title}</h2>
             </div>

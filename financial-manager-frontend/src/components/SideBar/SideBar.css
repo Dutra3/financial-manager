@@ -93,3 +93,61 @@
     border-radius: 0 4px 4px 0;
     background-color: var(--secondary-color);
 }
+
+.bottom-nav {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        display: none;
+    }
+
+    .bottom-nav {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background-color: var(--primary-color);
+        border-top: 1px solid var(--border-color);
+        z-index: 100;
+        padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+
+    .bottom-nav a,
+    .bottom-nav button {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        height: 100%;
+        color: var(--text-color);
+        opacity: 0.6;
+        background: none;
+        border: none;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .bottom-nav a svg,
+    .bottom-nav button svg {
+        font-size: 22px;
+    }
+
+    .bottom-nav a span,
+    .bottom-nav button span {
+        font-size: 0.65rem;
+    }
+
+    .bottom-nav a.active,
+    .bottom-nav button.active {
+        opacity: 1;
+        color: var(--secondary-color);
+    }
+}

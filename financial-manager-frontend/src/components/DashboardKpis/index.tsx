@@ -37,7 +37,7 @@ const DashboardKpis: React.FC<DashboardKpisProps> = ({ kpis, rates, currency }) 
     return (
         <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", marginBottom: 3 }}>
             {/* Savings Rate */}
-            <MuiCard sx={{ backgroundColor: "var(--primary-color)", flex: "1 1 200px" }}>
+            <MuiCard sx={{ backgroundColor: "var(--primary-color)", flex: { xs: "1 1 calc(50% - 8px)", sm: "1 1 200px" } }}>
                 <CardContent>
                     <Typography variant="caption" sx={{ color: "var(--text-color)", opacity: 0.7 }}>
                         Savings Rate
@@ -49,7 +49,7 @@ const DashboardKpis: React.FC<DashboardKpisProps> = ({ kpis, rates, currency }) 
             </MuiCard>
 
             {/* Average Monthly Expense */}
-            <MuiCard sx={{ backgroundColor: "var(--primary-color)", flex: "1 1 200px" }}>
+            <MuiCard sx={{ backgroundColor: "var(--primary-color)", flex: { xs: "1 1 calc(50% - 8px)", sm: "1 1 200px" } }}>
                 <CardContent>
                     <Typography variant="caption" sx={{ color: "var(--text-color)", opacity: 0.7 }}>
                         Avg Monthly Expense
@@ -61,7 +61,7 @@ const DashboardKpis: React.FC<DashboardKpisProps> = ({ kpis, rates, currency }) 
             </MuiCard>
 
             {/* Top Category */}
-            <MuiCard sx={{ backgroundColor: "var(--primary-color)", flex: "1 1 200px" }}>
+            <MuiCard sx={{ backgroundColor: "var(--primary-color)", flex: { xs: "1 1 calc(50% - 8px)", sm: "1 1 200px" } }}>
                 <CardContent>
                     <Typography variant="caption" sx={{ color: "var(--text-color)", opacity: 0.7 }}>
                         Top Spending Category
@@ -78,7 +78,7 @@ const DashboardKpis: React.FC<DashboardKpisProps> = ({ kpis, rates, currency }) 
             </MuiCard>
 
             {/* Month vs Month */}
-            <MuiCard sx={{ backgroundColor: "var(--primary-color)", flex: "1 1 200px" }}>
+            <MuiCard sx={{ backgroundColor: "var(--primary-color)", flex: { xs: "1 1 calc(50% - 8px)", sm: "1 1 200px" } }}>
                 <CardContent>
                     <Typography variant="caption" sx={{ color: "var(--text-color)", opacity: 0.7 }}>
                         vs Last Month

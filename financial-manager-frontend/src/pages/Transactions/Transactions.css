@@ -21,7 +21,7 @@
 
 @media (max-width: 768px) {
     .transaction-content {
-        margin-left: 72px;
-        padding: 70px 16px 16px;
+        margin-left: 0;
+        padding: 60px 16px 76px;
     }
 }
