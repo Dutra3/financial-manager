@@ -61,9 +61,8 @@ const Login = () => {
         <div className="login-container">
             <div className="left-section">
                 <div>
-                    <p>Empower Your Financial Future with Ease.</p>
-                    <p>Track, Plan, and Achieve Your Financial Goals.</p>
-                    <p>Take Control of Your Finances, Anytime, Anywhere.</p>
+                    <p>Organize today.</p>
+                    <p>Understand your money every month, effortlessly.</p>
                 </div>
             </div>
             <div className="right-section">
