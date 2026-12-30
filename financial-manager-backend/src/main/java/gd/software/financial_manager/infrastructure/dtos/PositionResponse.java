@@ -1,6 +1,7 @@
 package gd.software.financial_manager.infrastructure.dtos;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.UUID;
 
 public record PositionResponse(
@@ -15,5 +16,6 @@ public record PositionResponse(
         BigDecimal currentValue,
         BigDecimal profitLoss,
         BigDecimal profitLossPercent,
-        BigDecimal realizedPnL
+        BigDecimal realizedPnL,
+        Instant priceUpdatedAt
 ) {}

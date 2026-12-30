@@ -1,6 +1,7 @@
 package gd.software.financial_manager.domain.model;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.UUID;
 
 public class Asset {
@@ -20,6 +21,11 @@ public class Asset {
     private BigDecimal lastDividend;
     private Boolean isBesst;
     private Boolean isNewMarket;
+    // When this asset's price was last written, i.e. the last successful
+    // market data refresh (scheduled job or manual "Refresh Prices"). Set
+    // separately from the constructor since it mirrors the row's audit
+    // timestamp rather than being a business field callers provide.
+    private Instant priceUpdatedAt;
 
     public Asset(UUID id) {
         this.id = id;
@@ -104,5 +110,13 @@ public class Asset {
 
     public Boolean isNewMarket() {
         return isNewMarket;
+    }
+
+    public Instant priceUpdatedAt() {
+        return priceUpdatedAt;
+    }
+
+    public void setPriceUpdatedAt(Instant priceUpdatedAt) {
+        this.priceUpdatedAt = priceUpdatedAt;
     }
 }

@@ -58,7 +58,8 @@ export interface Position {
     currentValue: number,
     profitLoss: number,
     profitLossPercent: number,
-    realizedPnL: number
+    realizedPnL: number,
+    priceUpdatedAt: string | null
 };
 
 export const getPortfolio = async (userId: string): Promise<Position[]> => {
