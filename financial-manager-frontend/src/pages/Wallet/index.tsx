@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { Tabs, Tab } from "@mui/material";
 import { Header } from "../../components/Header";
 import { SideBar } from "../../components/SideBar";
 import { InvestmentModal } from "../../components/InvestmentModal";
 import { Asset, AssetTransaction, AssetType } from "../../api/assetApi";
 import { useWalletData } from "./useWalletData";
 import { TABS } from "./walletFormat";
+import { WalletSummary } from "./components/WalletSummary";
 import { PositionsSection } from "./components/PositionsSection";
 import { AllocationChart } from "./components/AllocationChart";
 import { HistoryChart } from "./components/HistoryChart";
@@ -13,8 +15,17 @@ import { ActivityFeed } from "./components/ActivityFeed";
 import "./Wallet.css";
 import { useUserName } from "../../hooks/useUserName";
 
+type WalletTab = "summary" | "activity" | "catalog";
+
+const WALLET_TABS: { value: WalletTab; label: string }[] = [
+    { value: "summary", label: "Resumo" },
+    { value: "activity", label: "Movimentações" },
+    { value: "catalog", label: "Catálogo" },
+];
+
 const Wallet = () => {
     const name = useUserName();
+    const [walletTab, setWalletTab] = useState<WalletTab>("summary");
     const [activeTab, setActiveTab] = useState<AssetType>("STOCK");
     const [modalOpen, setModalOpen] = useState(false);
     const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
@@ -54,26 +65,48 @@ const Wallet = () => {
             <div className="wallet-content">
                 <Header title={`Olá, ${name}. Você está na aba de Carteira. Aqui você encontra os ativos disponíveis e pode registrar suas compras.`}/>
 
-                <PositionsSection
+                <WalletSummary
                     positions={positions}
                     isRefreshing={refreshMutation.isPending}
                     onRefresh={() => refreshMutation.mutate()}
                 />
-                <AllocationChart allocation={allocation} />
-                <HistoryChart history={history} />
-                <AssetCatalog
-                    assets={assets}
-                    activeTab={activeTab}
-                    isLoading={isLoading}
-                    onTabChange={setActiveTab}
-                    onAdd={openModal}
-                />
-                <ActivityFeed
-                    transactions={assetTransactions}
-                    assets={assets}
-                    onEdit={openEditModal}
-                    onDelete={(id) => deleteTxMutation.mutate(id)}
-                />
+
+                <Tabs
+                    value={walletTab}
+                    onChange={(_, v) => setWalletTab(v)}
+                    sx={{ marginBottom: 2, "& .MuiTab-root": { color: "var(--text-color)" }, "& .MuiTabs-indicator": { backgroundColor: "var(--secondary-color)" } }}
+                >
+                    {WALLET_TABS.map((tab) => (
+                        <Tab key={tab.value} label={tab.label} value={tab.value} />
+                    ))}
+                </Tabs>
+
+                {walletTab === "summary" && (
+                    <>
+                        <PositionsSection positions={positions} onGoToCatalog={() => setWalletTab("catalog")} />
+                        <AllocationChart allocation={allocation} />
+                        <HistoryChart history={history} />
+                    </>
+                )}
+
+                {walletTab === "activity" && (
+                    <ActivityFeed
+                        transactions={assetTransactions}
+                        assets={assets}
+                        onEdit={openEditModal}
+                        onDelete={(id) => deleteTxMutation.mutate(id)}
+                    />
+                )}
+
+                {walletTab === "catalog" && (
+                    <AssetCatalog
+                        assets={assets}
+                        activeTab={activeTab}
+                        isLoading={isLoading}
+                        onTabChange={setActiveTab}
+                        onAdd={openModal}
+                    />
+                )}
             </div>
 
             <InvestmentModal

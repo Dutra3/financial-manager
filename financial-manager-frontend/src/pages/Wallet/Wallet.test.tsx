@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Wallet } from "./index";
 import * as assetApi from "../../api/assetApi";
@@ -67,19 +67,33 @@ describe("Wallet", () => {
         await waitFor(() => {
             expect(screen.getByText("My Positions")).toBeInTheDocument();
             expect(screen.getByText("PETR4")).toBeInTheDocument();
-            expect(screen.getByText(/\$100\.00/)).toBeInTheDocument();
+            expect(screen.getByText(/\(33\.3%\)/)).toBeInTheDocument();
+        });
+    });
+
+    it("shows wallet total value and last quote freshness in the summary", async () => {
+        mockedApi.getPortfolio.mockResolvedValue([position({
+            priceUpdatedAt: new Date().toISOString(),
+        })]);
+        renderWallet();
+
+        await waitFor(() => {
+            expect(screen.getByText(/Valor da carteira/i)).toBeInTheDocument();
+            expect(screen.getAllByText(/R\$400,00/).length).toBeGreaterThan(0);
+            expect(screen.getByText(/Cotações atualizadas/i)).toBeInTheDocument();
         });
     });
 
     it("shows empty catalog state when no assets match the tab", async () => {
         renderWallet();
+        fireEvent.click(screen.getByText("Catálogo"));
 
         await waitFor(() => {
             expect(screen.getByText(/No stocks found/i)).toBeInTheDocument();
         });
     });
 
-    it("renders asset rows and activity feed", async () => {
+    it("renders asset rows in the catalog tab and activity in the activity tab", async () => {
         mockedApi.getAssets.mockResolvedValue([asset()]);
         mockedApi.getAssetTransactions.mockResolvedValue([{
             id: "t1", assetId: "a1", userId: "user-1", type: "BUY",
@@ -87,8 +101,13 @@ describe("Wallet", () => {
         }]);
         renderWallet();
 
+        fireEvent.click(screen.getByText("Catálogo"));
         await waitFor(() => {
             expect(screen.getByText("Petrobras")).toBeInTheDocument();
+        });
+
+        fireEvent.click(screen.getByText("Movimentações"));
+        await waitFor(() => {
             expect(screen.getByText("Activity")).toBeInTheDocument();
             expect(screen.getByText("BUY")).toBeInTheDocument();
         });

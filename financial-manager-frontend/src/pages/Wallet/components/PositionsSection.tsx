@@ -1,26 +1,34 @@
-import { Box, Typography, Button, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+import { Box, Typography, Paper, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { Position } from "../../../api/assetApi";
 import { formatPrice } from "../walletFormat";
 
 interface PositionsSectionProps {
     positions: Position[];
-    isRefreshing: boolean;
-    onRefresh: () => void;
+    onGoToCatalog?: () => void;
 }
 
-export const PositionsSection = ({ positions, isRefreshing, onRefresh }: PositionsSectionProps) => {
-    if (positions.length === 0) return null;
+export const PositionsSection = ({ positions, onGoToCatalog }: PositionsSectionProps) => {
+    if (positions.length === 0) {
+        return (
+            <Paper sx={{ backgroundColor: "var(--primary-color)", padding: 4, textAlign: "center", marginBottom: 3 }}>
+                <Typography sx={{ color: "var(--text-color)", marginBottom: 1 }}>
+                    Você ainda não tem nenhuma posição na carteira.
+                </Typography>
+                {onGoToCatalog && (
+                    <Box sx={{ marginTop: 1 }}>
+                        <Button variant="outlined" onClick={onGoToCatalog}
+                            sx={{ color: "var(--text-color)", borderColor: "var(--text-color)" }}>
+                            Ver catálogo de ativos
+                        </Button>
+                    </Box>
+                )}
+            </Paper>
+        );
+    }
 
     return (
         <>
-            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 1 }}>
-                <Typography variant="h6" sx={{ color: "var(--text-color)" }}>My Positions</Typography>
-                <Button size="small" variant="outlined" disabled={isRefreshing}
-                    onClick={onRefresh}
-                    sx={{ color: "var(--text-color)", borderColor: "var(--text-color)" }}>
-                    {isRefreshing ? "Refreshing..." : "Refresh Prices"}
-                </Button>
-            </Box>
+            <Typography variant="h6" sx={{ color: "var(--text-color)", marginBottom: 1 }}>My Positions</Typography>
             <TableContainer component={Paper} sx={{ backgroundColor: "var(--primary-color)", marginBottom: 3 }}>
                 <Table size="small">
                     <TableHead>
