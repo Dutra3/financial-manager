@@ -88,7 +88,7 @@ const Budgets = () => {
                     </Box>
                 )}
 
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
+                <Box className="budgets-toolbar" sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2, flexWrap: "wrap", gap: 1 }}>
                     <Typography variant="h5" sx={{ color: "var(--text-color)" }}>
                         Budgets
                     </Typography>
@@ -127,16 +127,16 @@ const Budgets = () => {
                             const percentage = budget.amount > 0 ? Math.min((spent / budget.amount) * 100, 100) : 0;
                             return (
                                 <Paper key={budget.id} sx={{ padding: 3, backgroundColor: "var(--primary-color)" }}>
-                                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                        <Box>
-                                            <Typography variant="h6" sx={{ color: "var(--text-color)" }}>
+                                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1 }}>
+                                        <Box sx={{ minWidth: 0 }}>
+                                            <Typography variant="h6" noWrap sx={{ color: "var(--text-color)" }}>
                                                 {budget.categoryName || "Unknown Category"}
                                             </Typography>
                                             <Typography sx={{ color: "var(--text-color)", opacity: 0.7, fontSize: "0.9rem" }}>
                                                 {budget.month}/{budget.year}
                                             </Typography>
                                         </Box>
-                                        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                                        <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0.5, sm: 2 }, flexShrink: 0 }}>
                                             <Typography variant="h6" sx={{ color: "var(--text-color)" }}>
                                                 {formatCurrency(budget.amount)}
                                             </Typography>
