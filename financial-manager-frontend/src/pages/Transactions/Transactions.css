@@ -25,9 +25,84 @@
     margin-right: 0;
 }
 
+.transaction-cards {
+    display: none;
+}
+
+.transaction-card {
+    background-color: var(--primary-color);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: grid;
+    gap: 6px;
+}
+
+.transaction-card-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.transaction-card-name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.transaction-card-amount {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.transaction-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.8rem;
+    opacity: 0.7;
+}
+
+.transaction-card-notes {
+    font-size: 0.8rem;
+    opacity: 0.6;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.transaction-card-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
 @media (max-width: 768px) {
     .transaction-content {
         margin-left: 0;
         padding: 60px 16px 76px;
+    }
+
+    .transaction-cards {
+        display: block;
+    }
+
+    .transaction-table {
+        display: none;
+    }
+
+    .transaction-toolbar > button {
+        flex: 1 1 auto;
+    }
+
+    .transaction-filters {
+        width: 100%;
+        margin-left: 0 !important;
+    }
+
+    .transaction-filters > * {
+        flex: 1;
+        min-width: 0 !important;
     }
 }

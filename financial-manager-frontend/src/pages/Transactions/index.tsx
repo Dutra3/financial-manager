@@ -87,7 +87,7 @@ const Transactions = () => {
             <div className="transaction-content">
                 <Header title={`Olá, ${name}. Você está no menu de Transações. Aqui você encontra suas despesas e receitas passadas, além de poder cadastrar novos dados de despesas e receitas.`}/>
 
-                <Box sx={{ display: "flex", gap: 2, marginBottom: 3, flexWrap: "wrap", alignItems: "center" }}>
+                <Box className="transaction-toolbar" sx={{ display: "flex", gap: 2, marginBottom: 3, flexWrap: "wrap", alignItems: "center" }}>
                     <Button
                         variant="contained"
                         startIcon={<FiPlusCircle />}
@@ -111,7 +111,7 @@ const Transactions = () => {
                     >
                         Export CSV
                     </Button>
-                    <Box sx={{ display: "flex", gap: 2, marginLeft: "auto" }}>
+                    <Box className="transaction-filters" sx={{ display: "flex", gap: 2, marginLeft: "auto" }}>
                         <FormControl size="small" sx={{ minWidth: 150 }}>
                             <InputLabel sx={{ color: "var(--text-color)" }}>Category</InputLabel>
                             <Select
@@ -165,7 +165,40 @@ const Transactions = () => {
                         <Typography sx={{ color: "var(--text-color)" }}>No transactions match the selected filters.</Typography>
                     </Paper>
                 ) : (
-                    <TableContainer component={Paper} sx={{ backgroundColor: "var(--primary-color)" }}>
+                    <>
+                    <div className="transaction-cards">
+                        {filteredTransactions.map((t) => (
+                            <div className="transaction-card" key={t.id}>
+                                <div className="transaction-card-main">
+                                    <span className="transaction-card-name">{t.name}</span>
+                                    <span className="transaction-card-amount" style={{ color: t.type === "DEBIT" ? "#f44336" : "#4caf50" }}>
+                                        {formatAmount(t.amount, t.type)}
+                                    </span>
+                                </div>
+                                <div className="transaction-card-meta">
+                                    <span>{formatDate(t.paymentDate)}</span>
+                                    <span>·</span>
+                                    <span>{t.category}</span>
+                                    {t.accountId && accounts.find((a) => a.id === t.accountId) && (
+                                        <>
+                                            <span>·</span>
+                                            <span>{accounts.find((a) => a.id === t.accountId)?.name}</span>
+                                        </>
+                                    )}
+                                </div>
+                                {t.description && <div className="transaction-card-notes">{t.description}</div>}
+                                <div className="transaction-card-actions">
+                                    <IconButton onClick={() => openEditModal(t)} size="small" aria-label="Edit transaction" sx={{ color: "var(--text-color)" }}>
+                                        <FiEdit2 />
+                                    </IconButton>
+                                    <IconButton onClick={() => openDeleteModal(t)} size="small" aria-label="Delete transaction" sx={{ color: "#f44336" }}>
+                                        <FiTrash2 />
+                                    </IconButton>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <TableContainer className="transaction-table" component={Paper} sx={{ backgroundColor: "var(--primary-color)" }}>
                         <Table>
                             <TableHead>
                                 <TableRow>
@@ -210,6 +243,7 @@ const Transactions = () => {
                             </TableBody>
                         </Table>
                     </TableContainer>
+                    </>
                 )}
             </div>
 
