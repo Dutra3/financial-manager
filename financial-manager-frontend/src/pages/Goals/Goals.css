@@ -25,9 +25,30 @@
     margin-right: 0;
 }
 
+.goal-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 8px;
+}
+
 @media (max-width: 768px) {
     .goals-content {
         margin-left: 0;
         padding: 60px 16px 76px;
+    }
+
+    .goal-stats {
+        flex-direction: column;
+        gap: 2px;
+        font-size: 0.9rem;
+    }
+
+    .goals-toolbar > :last-child {
+        width: 100%;
+    }
+
+    .goals-toolbar > :last-child > button {
+        flex: 1;
     }
 }

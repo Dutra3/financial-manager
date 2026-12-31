@@ -95,7 +95,7 @@ const Goals = () => {
                     )}
                 </Paper>
 
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
+                <Box className="goals-toolbar" sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2, flexWrap: "wrap", gap: 1 }}>
                     <Typography variant="h5" sx={{ color: "var(--text-color)" }}>
                         Goals
                     </Typography>
@@ -134,8 +134,8 @@ const Goals = () => {
                                 : 0;
                             return (
                                 <Paper key={goal.id} sx={{ padding: 3, backgroundColor: "var(--primary-color)" }}>
-                                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                                        <Box>
+                                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 1 }}>
+                                        <Box sx={{ minWidth: 0 }}>
                                             <Typography variant="h6" sx={{ color: "var(--text-color)" }}>
                                                 {goal.name} {goal.isAchieved && "✓"}
                                             </Typography>
@@ -144,9 +144,11 @@ const Goals = () => {
                                                     {goal.description}
                                                 </Typography>
                                             )}
-                                            <Typography sx={{ color: "var(--text-color)", marginTop: 1 }}>
-                                                Target: {formatCurrency(goal.targetAmount)} · Saved: {formatCurrency(saved)} · Due: {formatDate(goal.targetDate)}
-                                            </Typography>
+                                            <div className="goal-stats">
+                                                <span>Target: {formatCurrency(goal.targetAmount)}</span>
+                                                <span>Saved: {formatCurrency(saved)}</span>
+                                                <span>Due: {formatDate(goal.targetDate)}</span>
+                                            </div>
                                         </Box>
                                         <Box sx={{ display: "flex", gap: 0.5 }}>
                                             <Tooltip title="Add contribution">
