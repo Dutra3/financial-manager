@@ -93,6 +93,9 @@ const Profile = () => {
 
                 <div className="profile-info">
                     <div className="profile-header">
+                        <div className="profile-avatar" aria-hidden="true">
+                            {profile.name.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("")}
+                        </div>
                         <div className="profile-name">
                             <h1>{profile.name}</h1>
                             <p className="profile-profession">{profile.profession}</p>
