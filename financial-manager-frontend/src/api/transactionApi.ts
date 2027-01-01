@@ -32,12 +32,24 @@ export interface Page<T> {
     size: number
 };
 
+const PAGE_SIZE = 500;
+
+// The list endpoint is paginated; every consumer (table, KPIs, charts) needs the
+// full history, so walk all pages instead of silently truncating to the first one.
 export const getTransactions = async (userId: string, signal?: AbortSignal): Promise<TransactionResponse[]> => {
-    const response = await apiClient.get(`/transactions/${userId}`, {
-        signal,
-        params: { page: 0, size: 100, sort: "paymentDate,desc" },
-    });
-    return response.data.content;
+    const all: TransactionResponse[] = [];
+    let page = 0;
+    let last = false;
+    while (!last) {
+        const response = await apiClient.get(`/transactions/${userId}`, {
+            signal,
+            params: { page, size: PAGE_SIZE, sort: "paymentDate,desc" },
+        });
+        all.push(...response.data.content);
+        last = response.data.last ?? page + 1 >= (response.data.totalPages ?? 1);
+        page += 1;
+    }
+    return all;
 };
 
 export const createTransaction = async (transaction: Transaction) => {
