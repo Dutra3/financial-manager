@@ -15,7 +15,7 @@ public record ProfileDTO(
         @NotBlank String name,
         @NotBlank String profession,
         @NotNull @PositiveOrZero BigDecimal salary,
-        @Min(0) @Max(31) Integer payDay,
+        @Min(1) @Max(31) Integer payDay,
         @NotNull @PositiveOrZero BigDecimal initialBalance,
         @NotNull @PositiveOrZero BigDecimal financialGoal,
         String currency,

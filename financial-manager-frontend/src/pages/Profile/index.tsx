@@ -8,6 +8,8 @@ import { getGoals, getCurrentBalance, Goal as GoalType } from "../../api/goalApi
 import { getNetWorth, NetWorth } from "../../api/dashboardApi";
 import { getUserId, getUserEmail } from "../../utils/auth";
 import { Avatar } from "../../components/Avatar";
+import { ProfilePhotoControls } from "../../components/ProfilePhotoControls";
+import { useProfilePhotoUrl } from "../../hooks/useProfilePhotoUrl";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Box, Typography, CircularProgress, Paper, LinearProgress } from "@mui/material";
@@ -19,6 +21,7 @@ const formatCurrency = (value: number) => `$${value.toLocaleString("en-US", { mi
 const Profile = () => {
     const queryClient = useQueryClient();
     const [modalOpen, setModalOpen] = useState(false);
+    const photoUrl = useProfilePhotoUrl();
 
     const { data: profile, isLoading, error } = useQuery<ProfileType>({
         queryKey: ["profile", "me"],
@@ -96,10 +99,11 @@ const Profile = () => {
 
                 <div className="profile-info">
                     <div className="profile-header">
-                        <Avatar name={profile.name} email={getUserEmail()} size={72} />
+                        <Avatar name={profile.name} email={getUserEmail()} photoUrl={photoUrl} size={72} />
                         <div className="profile-name">
                             <h1>{profile.name}</h1>
                             <p className="profile-profession">{profile.profession}</p>
+                            <ProfilePhotoControls hasPhoto={!!photoUrl} />
                         </div>
                     </div>
                     <div className="profile-details">
@@ -125,7 +129,7 @@ const Profile = () => {
                                 </div>
                                 <div className="info-item">
                                     <label>Payday</label>
-                                    <span>{profile.payDay > 0 ? String(profile.payDay).padStart(2, "0") : "—"}</span>
+                                    <span>{String(profile.payDay || 1).padStart(2, "0")}</span>
                                 </div>
                                 <div className="info-item">
                                     <label>Initial Balance</label>

@@ -36,7 +36,7 @@ test.describe("mandatory profile", () => {
         await expect(page).toHaveURL(/\/setup-profile/);
     });
 
-    test("treats an empty payday as zero: saved, shown as a dash and no calendar marker", async ({ page, bareUser }) => {
+    test("treats an empty payday as the first day of the month", async ({ page, bareUser }) => {
         await page.goto("/login");
         await page.getByPlaceholder("Enter your email").fill(bareUser.email);
         await page.getByPlaceholder("Enter your password").fill(bareUser.password);
@@ -46,12 +46,12 @@ test.describe("mandatory profile", () => {
         await expect(page).toHaveURL("/");
 
         await page.goto("/profile");
-        await expect(page.locator(".info-item", { hasText: "Payday" })).toContainText("—");
+        await expect(page.locator(".info-item", { hasText: "Payday" })).toContainText("01");
         await expect(page.locator(".info-item", { hasText: "Net Salary" })).toContainText("$5,000.00");
 
         await page.goto("/calendar");
         await expect(page.locator(".calendar-grid")).toBeVisible();
-        await expect(page.locator(".calendar-payday")).toHaveCount(0);
+        await expect(page.locator(".calendar-payday")).toHaveCount(1);
     });
 
     test("keeps a given payday and marks it on the calendar", async ({ page, bareUser }) => {

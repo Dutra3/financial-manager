@@ -33,7 +33,7 @@ const ProfileSetup = () => {
             name: name.trim(),
             profession: profession.trim(),
             salary: parseAmountInput(salary),
-            payDay: parseInt(payDay, 10) || 0,
+            payDay: parseInt(payDay, 10) || 1,
             initialBalance: parseAmountInput(initialBalance),
             financialGoal: parseAmountInput(financialGoal),
             currency: "BRL",

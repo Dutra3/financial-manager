@@ -19,10 +19,10 @@ class ProfileDTOTest {
     }
 
     @Test
-    void missing_payday_is_stored_as_zero() {
+    void missing_payday_defaults_to_the_first() {
         Profile profile = DtoToProfile.convert(dto("Ana Souza", "Dev", new BigDecimal("1000"), null, new BigDecimal("5000")));
 
-        assertThat(profile.payday()).isZero();
+        assertThat(profile.payday()).isEqualTo(1);
     }
 
     @Test
@@ -40,8 +40,8 @@ class ProfileDTOTest {
 
     @Test
     void payday_must_be_a_valid_day_and_amounts_cannot_be_negative() {
+        assertThat(validator.validate(dto("Ana", "Dev", new BigDecimal("1000"), 0, new BigDecimal("5000")))).isNotEmpty();
         assertThat(validator.validate(dto("Ana", "Dev", new BigDecimal("1000"), 32, new BigDecimal("5000")))).isNotEmpty();
-        assertThat(validator.validate(dto("Ana", "Dev", new BigDecimal("1000"), -1, new BigDecimal("5000")))).isNotEmpty();
         assertThat(validator.validate(dto("Ana", "Dev", new BigDecimal("-1"), 5, new BigDecimal("5000")))).isNotEmpty();
         assertThat(validator.validate(new ProfileDTO(null, "Ana", "Dev", BigDecimal.ONE, 5, new BigDecimal("-1"), BigDecimal.ONE, "BRL", "dark"))).isNotEmpty();
     }

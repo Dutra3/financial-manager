@@ -58,7 +58,7 @@ const ProfileModal = ({ open, onClose, profile, onSubmit }: ProfileModalProps) =
                 name,
                 profession,
                 salary: parseAmountInput(salary),
-                payDay: parseInt(payDay) || 0,
+                payDay: parseInt(payDay) || 1,
                 initialBalance: parseAmountInput(initialBalance),
                 currency,
                 theme,

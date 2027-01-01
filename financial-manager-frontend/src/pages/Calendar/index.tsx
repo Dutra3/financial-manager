@@ -35,7 +35,7 @@ const Calendar = () => {
     });
 
     const grid = useMemo(() => buildMonthGrid(cursor.year, cursor.month, transactions), [cursor, transactions]);
-    const payday = profile?.payDay && profile.payDay > 0 ? paydayIso(cursor.year, cursor.month, profile.payDay) : null;
+    const payday = profile ? paydayIso(cursor.year, cursor.month, profile.payDay || 1) : null;
 
     const { income, expenses, scheduledIncome, scheduledExpenses } = summarizeMonth(grid, todayIso);
 
