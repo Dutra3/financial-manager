@@ -8,7 +8,7 @@ import { Box, Typography, CircularProgress, IconButton } from "@mui/material";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import "./Calendar.css";
 import { getUserId } from "../../utils/auth";
-import { buildMonthGrid, paydayIso, toIsoDate } from "../../utils/calendar";
+import { buildMonthGrid, paydayIso, summarizeMonth, toIsoDate } from "../../utils/calendar";
 import { parseLocalDate } from "../../utils/date";
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -37,12 +37,7 @@ const Calendar = () => {
     const grid = useMemo(() => buildMonthGrid(cursor.year, cursor.month, transactions), [cursor, transactions]);
     const payday = profile?.payDay ? paydayIso(cursor.year, cursor.month, profile.payDay) : null;
 
-    const monthDays = grid.filter((d) => d.inMonth);
-    const income = monthDays.reduce((sum, d) => sum + d.income, 0);
-    const expenses = monthDays.reduce((sum, d) => sum + d.expenses, 0);
-    const upcoming = monthDays.filter((d) => d.iso > todayIso);
-    const upcomingExpenses = upcoming.reduce((sum, d) => sum + d.expenses, 0);
-    const upcomingIncome = upcoming.reduce((sum, d) => sum + d.income, 0);
+    const { income, expenses, scheduledIncome, scheduledExpenses } = summarizeMonth(grid, todayIso);
 
     const shift = (delta: number) => {
         const d = new Date(cursor.year, cursor.month - 1 + delta, 1);
@@ -84,9 +79,9 @@ const Calendar = () => {
                             <span>
                                 Still scheduled
                                 <strong>
-                                    <span style={{ color: "#f44336" }}>-{formatCurrency(upcomingExpenses)}</span>
+                                    <span style={{ color: "#f44336" }}>-{formatCurrency(scheduledExpenses)}</span>
                                     {" / "}
-                                    <span style={{ color: "#4caf50" }}>+{formatCurrency(upcomingIncome)}</span>
+                                    <span style={{ color: "#4caf50" }}>+{formatCurrency(scheduledIncome)}</span>
                                 </strong>
                             </span>
                         </div>

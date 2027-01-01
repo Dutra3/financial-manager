@@ -48,6 +48,29 @@ export const buildMonthGrid = (year: number, month: number, transactions: Transa
     });
 };
 
+export interface MonthSummary {
+    income: number;
+    expenses: number;
+    scheduledIncome: number;
+    scheduledExpenses: number;
+}
+
+// Realized = dated today or earlier; scheduled = dated after today. As days pass, each
+// item moves from scheduled into income/expenses. Past months are fully realized and
+// future months fully scheduled.
+export const summarizeMonth = (grid: CalendarDay[], todayIso: string): MonthSummary => {
+    const days = grid.filter((d) => d.inMonth);
+    const sum = (list: CalendarDay[], field: "income" | "expenses") => list.reduce((total, d) => total + d[field], 0);
+    const realized = days.filter((d) => d.iso <= todayIso);
+    const scheduled = days.filter((d) => d.iso > todayIso);
+    return {
+        income: sum(realized, "income"),
+        expenses: sum(realized, "expenses"),
+        scheduledIncome: sum(scheduled, "income"),
+        scheduledExpenses: sum(scheduled, "expenses"),
+    };
+};
+
 // A payday beyond the month's length (e.g. 31 in February) falls on the last day.
 export const paydayIso = (year: number, month: number, payDay: number) => {
     const daysInMonth = new Date(year, month, 0).getDate();
