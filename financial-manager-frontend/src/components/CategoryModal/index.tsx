@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Modal, Box, Typography, TextField, Button, Select, MenuItem, FormControl, InputLabel, Alert } from "@mui/material";
 import { createCategory, Category, CategoryType } from "../../api/categoryApi";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { getErrorMessage } from "../../utils/errors";
 
 interface CategoryModalProps {
     open: boolean;
@@ -42,7 +43,7 @@ const CategoryModal = ({ open, onClose }: CategoryModalProps) => {
             setTimeout(() => onClose(), 1000);
         },
         onError: (err: any) => {
-            setMessage(`Error: ${err?.response?.data?.message || "Failed to create category"}`);
+            setMessage(`Error: ${getErrorMessage(err, "Failed to create category")}`);
         },
     });
 

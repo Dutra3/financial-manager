@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getAccounts, createAccount, createTransfer, deleteAccount, Account } from "../../api/accountApi";
 import { getUserId } from "../../utils/auth";
 import { formatAmountInput, parseAmountInput } from "../../utils/formatAmount";
+import { getErrorMessage } from "../../utils/errors";
 
 const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
@@ -36,12 +37,16 @@ const AccountsSection = () => {
             setInitialBalance("");
             setShowForm(false);
         },
-        onError: () => setError("Failed to create account"),
+        onError: (err: any) => setError(getErrorMessage(err, "Failed to create account")),
     });
 
     const deleteMutation = useMutation({
         mutationFn: deleteAccount,
-        onSuccess: invalidate,
+        onSuccess: () => {
+            setError("");
+            invalidate();
+        },
+        onError: (err: any) => setError(getErrorMessage(err, "Failed to delete account")),
     });
 
     const transferMutation = useMutation({
@@ -57,7 +62,7 @@ const AccountsSection = () => {
             setTransferAmount("");
             setShowTransfer(false);
         },
-        onError: (err: any) => setError(err?.response?.data?.message || "Transfer failed"),
+        onError: (err: any) => setError(getErrorMessage(err, "Transfer failed")),
     });
 
     const inputSx = { input: { color: "var(--text-color)" }, label: { color: "var(--text-color)" } };
@@ -106,7 +111,7 @@ const AccountsSection = () => {
                         <Typography sx={{ color: "var(--text-color)", fontWeight: "bold" }}>
                             {formatCurrency(acc.currentBalance ?? acc.initialBalance)}
                         </Typography>
-                        <IconButton size="small" onClick={() => deleteMutation.mutate(acc.id)}
+                        <IconButton size="small" aria-label={`Delete ${acc.name}`} onClick={() => deleteMutation.mutate(acc.id)}
                             sx={{ color: "var(--text-color)" }}>
                             <DeleteOutlineIcon fontSize="small" />
                         </IconButton>

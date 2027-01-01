@@ -8,6 +8,7 @@ import { getAccounts, Account } from "../../api/accountApi";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatAmountInput, parseAmountInput } from "../../utils/formatAmount";
 import { getUserId } from "../../utils/auth";
+import { getErrorMessage } from "../../utils/errors";
 
 interface TransactionModalProps {
     open: boolean;
@@ -125,7 +126,7 @@ const TransactionModal = ({ open, onClose, transaction }: TransactionModalProps)
         },
         onError: (err: any) => {
             const action = isEdit ? "update" : "create";
-            setMessage(`Error: ${err?.response?.data?.message || "Failed to " + action + " transaction"}`);
+            setMessage(`Error: ${getErrorMessage(err, "Failed to " + action + " transaction")}`);
         },
     });
 

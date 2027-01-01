@@ -6,6 +6,7 @@ import { getAccounts } from "../../api/accountApi";
 import { importTransactions } from "../../api/transactionApi";
 import { getUserId } from "../../utils/auth";
 import { parseOfx, decodeOfx, OfxTransaction } from "../../utils/ofx";
+import { getErrorMessage } from "../../utils/errors";
 
 interface ImportOfxModalProps {
     open: boolean;
@@ -92,7 +93,7 @@ const ImportOfxModal = ({ open, onClose }: ImportOfxModalProps) => {
             setRows([]);
         },
         onError: (err: any) => {
-            setMessage({ severity: "error", text: err?.response?.data?.message || "Failed to import transactions." });
+            setMessage({ severity: "error", text: getErrorMessage(err, "Failed to import transactions.") });
         },
     });
 

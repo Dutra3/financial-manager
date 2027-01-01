@@ -69,4 +69,18 @@ describe("AccountsSection", () => {
             );
         });
     });
+
+    it("shows the server message when an account with transactions cannot be deleted", async () => {
+        mockedApi.getAccounts.mockResolvedValue([
+            { id: "1", name: "Nubank", type: "CHECKING", initialBalance: 1000, currentBalance: 1500 },
+        ]);
+        mockedApi.deleteAccount.mockRejectedValue({
+            response: { status: 409, data: { error: "Cannot delete a bank account that has transactions." } },
+        });
+        renderSection();
+
+        fireEvent.click(await screen.findByRole("button", { name: "Delete Nubank" }));
+
+        expect(await screen.findByText("Cannot delete a bank account that has transactions.")).toBeInTheDocument();
+    });
 });

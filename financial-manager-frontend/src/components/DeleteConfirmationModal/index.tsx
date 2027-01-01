@@ -3,6 +3,7 @@ import { Modal, Box, Typography, Button, Alert } from "@mui/material";
 import { deleteTransaction, deleteRecurringGroup, TransactionResponse } from "../../api/transactionApi";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getUserId } from "../../utils/auth";
+import { getErrorMessage } from "../../utils/errors";
 
 interface DeleteConfirmationModalProps {
     open: boolean;
@@ -38,7 +39,7 @@ const DeleteConfirmationModal = ({ open, onClose, transaction }: DeleteConfirmat
             setTimeout(() => onClose(), 1000);
         },
         onError: (err: any) => {
-            setMessage(`Error: ${err?.response?.data?.message || "Failed to delete series"}`);
+            setMessage(`Error: ${getErrorMessage(err, "Failed to delete series")}`);
         },
     });
 
@@ -50,7 +51,7 @@ const DeleteConfirmationModal = ({ open, onClose, transaction }: DeleteConfirmat
             setTimeout(() => onClose(), 1000);
         },
         onError: (err: any) => {
-            setMessage(`Error: ${err?.response?.data?.message || "Failed to delete transaction"}`);
+            setMessage(`Error: ${getErrorMessage(err, "Failed to delete transaction")}`);
         },
     });
 
