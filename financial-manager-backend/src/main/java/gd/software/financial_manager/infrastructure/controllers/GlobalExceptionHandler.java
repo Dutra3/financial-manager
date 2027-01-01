@@ -1,6 +1,7 @@
 package gd.software.financial_manager.infrastructure.controllers;
 
 import gd.software.financial_manager.domain.usecase.account.AccountHasTransactionsException;
+import gd.software.financial_manager.domain.usecase.dashboard.MonthClosedException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +33,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleUploadTooLarge(MaxUploadSizeExceededException ex) {
         return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
                 .body(Map.of("error", "The uploaded file is too large."));
+    }
+
+    @ExceptionHandler(MonthClosedException.class)
+    public ResponseEntity<Map<String, String>> handleMonthClosed(MonthClosedException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", ex.getMessage()));
     }
 
     @ExceptionHandler(AccessDeniedException.class)

@@ -3,6 +3,7 @@ package gd.software.financial_manager.domain.usecase.transaction;
 import gd.software.financial_manager.domain.model.Category;
 import gd.software.financial_manager.domain.model.Transaction;
 import gd.software.financial_manager.domain.usecase.collections.AllCategories;
+import gd.software.financial_manager.domain.usecase.dashboard.MonthlyClosingArchive;
 import gd.software.financial_manager.domain.usecase.collections.AllTransactions;
 import gd.software.financial_manager.infrastructure.utils.SecurityUtils;
 import jakarta.persistence.EntityNotFoundException;
@@ -19,10 +20,13 @@ public class UpdateTransaction {
 
     private final AllTransactions allTransactions;
     private final AllCategories allCategories;
+    private final MonthlyClosingArchive monthlyClosingArchive;
 
-    public UpdateTransaction(AllTransactions allTransactions, AllCategories allCategories) {
+    public UpdateTransaction(AllTransactions allTransactions, AllCategories allCategories,
+                             MonthlyClosingArchive monthlyClosingArchive) {
         this.allTransactions = allTransactions;
         this.allCategories = allCategories;
+        this.monthlyClosingArchive = monthlyClosingArchive;
     }
 
     public Transaction use(Transaction transaction) {
@@ -32,6 +36,9 @@ public class UpdateTransaction {
                 .orElseThrow(() -> new EntityNotFoundException("Transaction not found with id " + transaction.id()));
 
         SecurityUtils.requireOwner(existing.userId());
+
+        monthlyClosingArchive.assertNotClosed(existing.userId(), existing.paymentDate());
+        monthlyClosingArchive.assertNotClosed(existing.userId(), transaction.paymentDate());
 
         Optional<Category> category = allCategories.by(transaction.category().id());
         category.ifPresentOrElse(

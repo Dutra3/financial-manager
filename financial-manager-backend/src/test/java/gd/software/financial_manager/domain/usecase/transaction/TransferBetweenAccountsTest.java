@@ -8,6 +8,7 @@ import gd.software.financial_manager.domain.model.Transaction;
 import gd.software.financial_manager.domain.usecase.collections.AllAccounts;
 import gd.software.financial_manager.domain.usecase.collections.AllCategories;
 import gd.software.financial_manager.domain.usecase.collections.AllTransactions;
+import gd.software.financial_manager.domain.usecase.dashboard.MonthlyClosingArchive;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -37,6 +38,9 @@ class TransferBetweenAccountsTest {
 
     @Mock
     private AllTransactions allTransactions;
+
+    @Mock
+    private MonthlyClosingArchive monthlyClosingArchive;
 
     @InjectMocks
     private TransferBetweenAccounts transferBetweenAccounts;

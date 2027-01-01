@@ -8,6 +8,7 @@ import gd.software.financial_manager.domain.model.Transaction;
 import gd.software.financial_manager.domain.usecase.collections.AllAccounts;
 import gd.software.financial_manager.domain.usecase.collections.AllCategories;
 import gd.software.financial_manager.domain.usecase.collections.AllTransactions;
+import gd.software.financial_manager.domain.usecase.dashboard.MonthlyClosingArchive;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,9 @@ class ImportTransactionsTest {
 
     @Mock
     private AllAccounts allAccounts;
+
+    @Mock
+    private MonthlyClosingArchive monthlyClosingArchive;
 
     @InjectMocks
     private ImportTransactions importTransactions;

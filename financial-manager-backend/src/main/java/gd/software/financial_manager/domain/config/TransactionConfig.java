@@ -1,6 +1,7 @@
 package gd.software.financial_manager.domain.config;
 
 import gd.software.financial_manager.domain.usecase.collections.AllCategories;
+import gd.software.financial_manager.domain.usecase.dashboard.MonthlyClosingArchive;
 import gd.software.financial_manager.domain.usecase.collections.AllTransactions;
 import gd.software.financial_manager.domain.usecase.transaction.CreateTransaction;
 import gd.software.financial_manager.domain.usecase.transaction.FetchTransaction;
@@ -13,8 +14,9 @@ public class TransactionConfig {
 
     @Bean
     @Autowired
-    public CreateTransaction createTransaction(AllTransactions allTransactions, AllCategories allCategories) {
-        return new CreateTransaction(allTransactions, allCategories);
+    public CreateTransaction createTransaction(AllTransactions allTransactions, AllCategories allCategories,
+                                            MonthlyClosingArchive monthlyClosingArchive) {
+        return new CreateTransaction(allTransactions, allCategories, monthlyClosingArchive);
     }
 
     @Bean

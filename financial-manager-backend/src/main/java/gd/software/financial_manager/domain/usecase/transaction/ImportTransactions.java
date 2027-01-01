@@ -4,6 +4,7 @@ import gd.software.financial_manager.domain.model.Account;
 import gd.software.financial_manager.domain.model.Category;
 import gd.software.financial_manager.domain.model.Transaction;
 import gd.software.financial_manager.domain.usecase.collections.AllAccounts;
+import gd.software.financial_manager.domain.usecase.dashboard.MonthlyClosingArchive;
 import gd.software.financial_manager.domain.usecase.collections.AllCategories;
 import gd.software.financial_manager.domain.usecase.collections.AllTransactions;
 import gd.software.financial_manager.infrastructure.utils.SecurityUtils;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,11 +36,14 @@ public class ImportTransactions {
     private final AllTransactions allTransactions;
     private final AllCategories allCategories;
     private final AllAccounts allAccounts;
+    private final MonthlyClosingArchive monthlyClosingArchive;
 
-    public ImportTransactions(AllTransactions allTransactions, AllCategories allCategories, AllAccounts allAccounts) {
+    public ImportTransactions(AllTransactions allTransactions, AllCategories allCategories, AllAccounts allAccounts,
+                              MonthlyClosingArchive monthlyClosingArchive) {
         this.allTransactions = allTransactions;
         this.allCategories = allCategories;
         this.allAccounts = allAccounts;
+        this.monthlyClosingArchive = monthlyClosingArchive;
     }
 
     @Transactional
@@ -76,6 +81,10 @@ public class ImportTransactions {
         for (Row row : rows) {
             if (row.amount() == null || row.amount().signum() <= 0) {
                 throw new IllegalArgumentException("Imported amounts must be positive.");
+            }
+            if (monthlyClosingArchive.isClosed(owner, YearMonth.from(row.paymentDate()))) {
+                skipped++;
+                continue;
             }
             String externalId = row.externalId() == null || row.externalId().isBlank() ? null : row.externalId().trim();
             if (externalId != null) {
