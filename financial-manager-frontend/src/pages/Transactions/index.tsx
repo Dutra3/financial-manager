@@ -14,6 +14,7 @@ import { Box, Typography, Button, Paper, Table, TableBody, TableCell, TableConta
 import { FiEdit2, FiTrash2, FiPlusCircle, FiTag, FiDownload, FiUpload } from "react-icons/fi";
 import "./Transactions.css";
 import { getUserId } from "../../utils/auth";
+import { parseLocalDate } from "../../utils/date";
 
 const formatAmount = (amount: number, type: string) => {
     const prefix = type === "DEBIT" ? "-" : "+";
@@ -21,7 +22,7 @@ const formatAmount = (amount: number, type: string) => {
 };
 
 const formatDate = (dateStr: string) => {
-    const d = new Date(dateStr);
+    const d = parseLocalDate(dateStr);
     return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
 };
 

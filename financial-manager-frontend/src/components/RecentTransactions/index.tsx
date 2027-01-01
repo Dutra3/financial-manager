@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { TransactionResponse } from "../../api/transactionApi";
 import { Currency } from "../../utils/currency";
 import { convertCurrency } from "../../utils/currency";
+import { parseLocalDate } from "../../utils/date";
 
 interface RecentTransactionsProps {
     transactions: TransactionResponse[];
@@ -38,7 +39,7 @@ const formatCurrency = (amount: number, currency: string) => {
 };
 
 const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString("en-US", {
+    return parseLocalDate(dateStr).toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
         year: "numeric",
@@ -51,7 +52,7 @@ const RecentTransactions: React.FC<RecentTransactionsProps> = ({ transactions, l
     if (transactions.length === 0) return <Typography>No recent transactions.</Typography>;
 
     const recent = [...transactions]
-        .sort((a, b) => new Date(b.paymentDate).getTime() - new Date(a.paymentDate).getTime())
+        .sort((a, b) => parseLocalDate(b.paymentDate).getTime() - parseLocalDate(a.paymentDate).getTime())
         .slice(0, 5);
 
     return (

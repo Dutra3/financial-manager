@@ -1,4 +1,5 @@
 import { TransactionResponse } from "../api/transactionApi";
+import { parseLocalDate } from "../utils/date";
 
 export interface KpisData {
     savingsRate: number;
@@ -8,7 +9,7 @@ export interface KpisData {
 }
 
 const getMonthKey = (dateStr: string) => {
-    const date = new Date(dateStr);
+    const date = parseLocalDate(dateStr);
     return `${date.getFullYear()}-${date.getMonth()}`;
 };
 

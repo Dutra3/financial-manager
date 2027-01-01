@@ -10,9 +10,10 @@ import { Box, Typography, Button, Paper, CircularProgress, LinearProgress, IconB
 import { FiPlusCircle, FiTrash2, FiDollarSign, FiDownload } from "react-icons/fi";
 import "./Goals.css";
 import { getUserId } from "../../utils/auth";
+import { parseLocalDate } from "../../utils/date";
 
 const formatCurrency = (value: number) => `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const formatDate = (dateStr: string) => dateStr ? new Date(dateStr).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "—";
+const formatDate = (dateStr: string) => dateStr ? parseLocalDate(dateStr).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "—";
 
 const Goals = () => {
     const queryClient = useQueryClient();

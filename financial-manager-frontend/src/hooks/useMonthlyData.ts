@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getTransactions, TransactionResponse } from "../api/transactionApi";
 import { getUserId } from "../utils/auth";
+import { parseLocalDate } from "../utils/date";
 
 export interface MonthlyData {
     month: string;
@@ -23,7 +24,7 @@ export const groupByMonth = (transactions: TransactionResponse[]): MonthlyData[]
     transactions
         .filter((t) => t.category !== TRANSFER_CATEGORY)
         .forEach((t) => {
-            const date = new Date(t.paymentDate);
+            const date = parseLocalDate(t.paymentDate);
             const sortKey = `${date.getFullYear()}-${String(date.getMonth()).padStart(2, "0")}`;
             const monthLabel = date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
             const existing = map.get(sortKey) || { month: monthLabel, income: 0, expenses: 0, sortKey };
