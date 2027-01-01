@@ -4,6 +4,7 @@
 
 - Backend: `mvn test` dentro de `financial-manager-backend` (suíte usa H2, flyway desligado em `src/test/resources/application.properties`).
 - Frontend: `yarn test` (vitest) e `yarn build` dentro de `financial-manager-frontend`.
+- E2E (Playwright, `financial-manager-frontend`): `yarn e2e`. Precisa do backend no ar (Postgres migrado) iniciado com `JWT_SECRET=<32+ chars> RATELIMIT_AUTH_MAX_REQUESTS=1000 mvn spring-boot:run`, senão o rate limit de auth (20/min/IP) devolve 429. Cada teste cria o próprio usuário, então não suja dados existentes. O vite sobe sozinho (ou reaproveita o :5173). Specs com `@mobile` rodam só no projeto mobile.
 - Commit de cada feature/fix individualmente; evitar apóstrofos em heredocs de commit (já quebrou com `'` no texto).
 
 ## Referência de design — header futuro (aprovado pelo usuário em 2026-12-17)

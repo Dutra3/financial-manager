@@ -2,7 +2,9 @@ import { defineConfig, devices } from "@playwright/test";
 
 // The specs talk to a real backend (default http://localhost:8080/api, started with a
 // JWT_SECRET and a migrated Postgres). Each test creates its own throwaway user, so runs
-// never depend on or pollute existing data.
+// never depend on or pollute existing data. Every test logs in, so start the backend with a
+// raised auth rate limit (default is 20 requests/minute per IP):
+//   JWT_SECRET=<any 32+ char secret> RATELIMIT_AUTH_MAX_REQUESTS=1000 mvn spring-boot:run
 export default defineConfig({
     testDir: "./e2e",
     fullyParallel: true,
@@ -13,7 +15,7 @@ export default defineConfig({
         trace: "retain-on-failure",
     },
     projects: [
-        { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+        { name: "desktop", use: { ...devices["Desktop Chrome"] }, grepInvert: /@mobile/ },
         { name: "mobile", use: { ...devices["Pixel 7"] }, grep: /@mobile/ },
     ],
     webServer: {
