@@ -58,7 +58,7 @@ const ProfileModal = ({ open, onClose, profile, onSubmit }: ProfileModalProps) =
                 name,
                 profession,
                 salary: parseAmountInput(salary),
-                payDay: parseInt(payDay) || 1,
+                payDay: parseInt(payDay) || 0,
                 initialBalance: parseAmountInput(initialBalance),
                 currency,
                 theme,
@@ -92,6 +92,7 @@ const ProfileModal = ({ open, onClose, profile, onSubmit }: ProfileModalProps) =
                             label="Profession"
                             value={profession}
                             onChange={(e) => setProfession(e.target.value)}
+                            required
                             size="small"
                             sx={{ input: { color: "var(--text-color)" }, label: { color: "var(--text-color)" } }}
                         />
@@ -105,10 +106,12 @@ const ProfileModal = ({ open, onClose, profile, onSubmit }: ProfileModalProps) =
                             sx={{ input: { color: "var(--text-color)" }, label: { color: "var(--text-color)" } }}
                         />
                         <TextField
-                            label="Payday (1-31)"
+                            label="Payday (1-31, optional)"
                             value={payDay}
-                            onChange={(e) => setPayDay(e.target.value.replace(/[^0-9]/g, "").slice(0, 2))}
-                            required
+                            onChange={(e) => {
+                                const digits = e.target.value.replace(/[^0-9]/g, "").slice(0, 2);
+                                setPayDay(Number(digits) > 31 ? "31" : digits);
+                            }}
                             size="small"
                             inputMode="numeric"
                             sx={{ input: { color: "var(--text-color)" }, label: { color: "var(--text-color)" } }}

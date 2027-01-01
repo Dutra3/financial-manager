@@ -27,7 +27,7 @@ const expectOk = async (response: Awaited<ReturnType<APIRequestContext["post"]>>
     expect(response.ok(), `${what} failed: ${response.status()} ${await response.text()}`).toBeTruthy();
 };
 
-const createUser = async (request: APIRequestContext): Promise<TestUser> => {
+const createUser = async (request: APIRequestContext, withProfile = true): Promise<TestUser> => {
     const userId = randomUUID();
     const email = `e2e-${randomUUID()}@test.com`;
 
@@ -37,10 +37,12 @@ const createUser = async (request: APIRequestContext): Promise<TestUser> => {
     const { token } = await login.json();
     const headers = { Authorization: `Bearer ${token}` };
 
-    await expectOk(await request.post(`${API}/profiles`, {
-        headers,
-        data: { name: "E2E Tester", profession: "QA", salary: 5000, payDay: 5, initialBalance: 0, financialGoal: 10000 },
-    }), "create profile");
+    if (withProfile) {
+        await expectOk(await request.post(`${API}/profiles`, {
+            headers,
+            data: { name: "E2E Tester", profession: "QA", salary: 5000, payDay: 5, initialBalance: 0, financialGoal: 10000 },
+        }), "create profile");
+    }
 
     const api: UserApi = {
         async createTransaction(t) {
@@ -67,8 +69,9 @@ export const login = async (page: Page, user: Pick<TestUser, "email" | "password
     await expect(page).toHaveURL("/");
 };
 
-export const test = base.extend<{ user: TestUser; authedPage: Page }>({
+export const test = base.extend<{ user: TestUser; bareUser: TestUser; authedPage: Page }>({
     user: async ({ request }, use) => use(await createUser(request)),
+    bareUser: async ({ request }, use) => use(await createUser(request, false)),
     authedPage: async ({ page, user }, use) => {
         await login(page, user);
         await use(page);

@@ -10,6 +10,7 @@ const Goals = lazy(() => import("../pages/Goals").then((m) => ({ default: m.Goal
 const Budgets = lazy(() => import("../pages/Budgets").then((m) => ({ default: m.Budgets })));
 const Closing = lazy(() => import("../pages/Closing").then((m) => ({ default: m.Closing })));
 const Calendar = lazy(() => import("../pages/Calendar").then((m) => ({ default: m.Calendar })));
+const ProfileSetup = lazy(() => import("../pages/ProfileSetup").then((m) => ({ default: m.ProfileSetup })));
 const Login = lazy(() => import("../pages/Login").then((m) => ({ default: m.Login })));
 const ForgotPassword = lazy(() => import("../pages/ForgotPassword").then((m) => ({ default: m.ForgotPassword })));
 const CreateAccount = lazy(() => import("../pages/CreateAccount").then((m) => ({ default: m.CreateAccount })));
@@ -55,6 +56,11 @@ const AppRoutes = () => {
                 <Route path="/budgets" element={
                     <PrivateRoute>
                         <Budgets />
+                    </PrivateRoute>}
+                />
+                <Route path="/setup-profile" element={
+                    <PrivateRoute requireProfile={false}>
+                        <ProfileSetup />
                     </PrivateRoute>}
                 />
                 <Route path="/calendar" element={

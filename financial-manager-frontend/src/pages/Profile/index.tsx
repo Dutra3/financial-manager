@@ -126,7 +126,7 @@ const Profile = () => {
                                 </div>
                                 <div className="info-item">
                                     <label>Payday</label>
-                                    <span>{String(profile.payDay).padStart(2, "0")}</span>
+                                    <span>{profile.payDay > 0 ? String(profile.payDay).padStart(2, "0") : "—"}</span>
                                 </div>
                                 <div className="info-item">
                                     <label>Initial Balance</label>

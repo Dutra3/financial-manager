@@ -1,0 +1,31 @@
+.profile-setup-container {
+    min-height: 100vh;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 48px 16px;
+    box-sizing: border-box;
+}
+
+.profile-setup-card {
+    width: 100%;
+    max-width: 460px;
+    background-color: var(--primary-color);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 28px 24px;
+    box-sizing: border-box;
+}
+
+.profile-setup-card h1 {
+    margin: 0 0 4px;
+    font-size: 1.5rem;
+}
+
+.profile-setup-card p {
+    margin: 0 0 20px;
+    opacity: 0.7;
+    font-size: 0.95rem;
+}
