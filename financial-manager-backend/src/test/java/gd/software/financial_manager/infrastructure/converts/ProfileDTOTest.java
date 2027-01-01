@@ -43,5 +43,6 @@ class ProfileDTOTest {
         assertThat(validator.validate(dto("Ana", "Dev", new BigDecimal("1000"), 32, new BigDecimal("5000")))).isNotEmpty();
         assertThat(validator.validate(dto("Ana", "Dev", new BigDecimal("1000"), -1, new BigDecimal("5000")))).isNotEmpty();
         assertThat(validator.validate(dto("Ana", "Dev", new BigDecimal("-1"), 5, new BigDecimal("5000")))).isNotEmpty();
+        assertThat(validator.validate(new ProfileDTO(null, "Ana", "Dev", BigDecimal.ONE, 5, new BigDecimal("-1"), BigDecimal.ONE, "BRL", "dark"))).isNotEmpty();
     }
 }
