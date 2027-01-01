@@ -28,3 +28,30 @@ export const getNetWorth = async (userId: string): Promise<NetWorth> => {
     const response = await apiClient.get(`/dashboards/net-worth/${userId}`);
     return response.data;
 };
+
+export interface CategorySpending {
+    categoryName: string,
+    amount: number,
+    share: number
+};
+
+export interface MonthlyClosing {
+    month: number,
+    year: number,
+    income: number,
+    expenses: number,
+    net: number,
+    savingsRate: number,
+    previousIncome: number,
+    previousExpenses: number,
+    transactionCount: number,
+    topExpenses: CategorySpending[],
+    budgetsOk: number,
+    budgetsWarning: number,
+    budgetsExceeded: number
+};
+
+export const getMonthlyClosing = async (userId: string, month: number, year: number): Promise<MonthlyClosing> => {
+    const response = await apiClient.get(`/dashboards/monthly-closing/${userId}`, { params: { month, year } });
+    return response.data;
+};
