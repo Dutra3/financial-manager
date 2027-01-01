@@ -20,12 +20,10 @@ import { useExchangeRates, convertCurrency, Currency } from "../../utils/currenc
 import { getNetWorth, NetWorth } from "../../api/dashboardApi";
 import { getUserId } from "../../utils/auth";
 import "./Home.css";
-import { useUserName } from "../../hooks/useUserName";
 
 const BASE_CURRENCY: Currency = "USD";
 
 const Home = () => {
-    const name = useUserName();
     const queryClient = useQueryClient();
     const [transactionModalOpen, setTransactionModalOpen] = useState(false);
     const { balance, income, expenses, loading, error } = useDashboardData();
@@ -54,7 +52,7 @@ const Home = () => {
         <main className="home-container">
             <SideBar page="dashboard"/>
             <div className="home-content">
-                <Header title={`Olá, ${name}. Aqui você encontra o resumo de suas informações financeiras.`}/>
+                <Header kicker="VISÃO GERAL" title="Resumo financeiro" subtitle="Saldo, receitas e despesas do mês em um só lugar."/>
                 {loading ? (
                     <p>Loading dashboard...</p>
                 ) : (

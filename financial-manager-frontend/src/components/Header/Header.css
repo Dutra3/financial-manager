@@ -17,17 +17,79 @@
     display: none;
 }
 
-.header-title {
+.header-breadcrumb {
     flex-grow: 1;
-    word-break: break-word;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-color);
+    min-width: 0;
 }
 
-.header-title h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 500;
+.breadcrumb-root {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
     color: var(--text-color);
-    opacity: 0.8;
+    opacity: 0.6;
+}
+
+.breadcrumb-root:hover {
+    opacity: 1;
+}
+
+.breadcrumb-sep {
+    opacity: 0.4;
+}
+
+.breadcrumb-current {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.header-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    background: #2a56e9;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.page-heading {
+    padding: 4px 0 24px;
+}
+
+.page-kicker {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--secondary-color);
+    margin-bottom: 6px;
+}
+
+.page-title {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.page-subtitle {
+    margin: 6px 0 0;
+    font-size: 15px;
+    color: var(--text-color);
+    opacity: 0.65;
 }
 
 .header-toggle {
@@ -36,8 +98,7 @@
     gap: 8px;
 }
 
-.theme-toggle-button,
-.logout-button {
+.theme-toggle-button {
     background-color: transparent;
     color: var(--text-color);
     border: 1px solid var(--border-color);
@@ -51,8 +112,7 @@
     justify-content: center;
 }
 
-.theme-toggle-button:hover,
-.logout-button:hover {
+.theme-toggle-button:hover {
     background-color: var(--hover-color);
     border-color: var(--secondary-color);
 }
@@ -81,8 +141,20 @@
         letter-spacing: 0.5px;
     }
 
-    .header-title {
+    .header-breadcrumb {
         display: none;
+    }
+
+    .header-brand + .header-toggle {
+        margin-left: auto;
+    }
+
+    .page-heading {
+        padding-bottom: 16px;
+    }
+
+    .page-title {
+        font-size: 24px;
     }
 
     .header-toggle {
@@ -90,8 +162,7 @@
         flex-shrink: 0;
     }
 
-    .theme-toggle-button,
-    .logout-button {
+    .theme-toggle-button {
         border: none;
         padding: 6px;
         width: 32px;
@@ -100,8 +171,7 @@
         background-color: var(--hover-color);
     }
 
-    .theme-toggle-button svg,
-    .logout-button svg {
+    .theme-toggle-button svg {
         font-size: 18px;
     }
 }

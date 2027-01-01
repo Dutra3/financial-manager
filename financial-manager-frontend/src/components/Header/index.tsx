@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import { Menu, MenuItem, ListItemIcon } from '@mui/material';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getMyProfile, updateProfile } from '../../api/profileApi';
 import { logout } from '../../utils/auth';
@@ -9,12 +12,19 @@ import { applyTheme, getStoredTheme, ThemeMode } from '../../utils/theme';
 import "./Header.css";
 
 interface HeaderProps {
+    kicker: string;
     title: string;
+    subtitle?: string;
 }
 
-const Header: React.FC<HeaderProps> = ({ title }) => {
+const getInitials = (name?: string) =>
+    (name ?? "").split(" ").filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "?";
+
+const Header: React.FC<HeaderProps> = ({ kicker, title, subtitle }) => {
     const queryClient = useQueryClient();
+    const navigate = useNavigate();
     const [isDarkMode, setIsDarkMode] = useState(() => getStoredTheme() === 'dark');
+    const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
     const { data: profile } = useQuery({
         queryKey: ["profile", "me"],
@@ -49,27 +59,53 @@ const Header: React.FC<HeaderProps> = ({ title }) => {
         themeMutation.mutate(next);
     };
 
-    const handleLogout = () => {
-        logout();
+    const goToProfile = () => {
+        setMenuAnchor(null);
+        navigate("/profile");
     };
 
     return (
-        <div className="header-container">
-            <div className="header-brand">
-                <span>FM</span>
+        <>
+            <div className="header-container">
+                <div className="header-brand">
+                    <span>FM</span>
+                </div>
+                <nav className="header-breadcrumb" aria-label="Breadcrumb">
+                    <button type="button" className="breadcrumb-root" onClick={() => navigate("/")}>Financial Manager</button>
+                    <span className="breadcrumb-sep">/</span>
+                    <span className="breadcrumb-current">{title}</span>
+                </nav>
+                <div className="header-toggle">
+                    <button onClick={toggleTheme} className="theme-toggle-button" aria-label="Toggle theme">
+                        {isDarkMode ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />}
+                    </button>
+                    <button
+                        type="button"
+                        className="header-avatar"
+                        aria-label="User menu"
+                        aria-haspopup="menu"
+                        onClick={(e) => setMenuAnchor(e.currentTarget)}
+                    >
+                        {getInitials(profile?.name)}
+                    </button>
+                    <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
+                        <MenuItem onClick={goToProfile}>
+                            <ListItemIcon><PersonOutlineIcon fontSize="small" /></ListItemIcon>
+                            Perfil
+                        </MenuItem>
+                        <MenuItem onClick={logout}>
+                            <ListItemIcon><LogoutIcon fontSize="small" /></ListItemIcon>
+                            Sair
+                        </MenuItem>
+                    </Menu>
+                </div>
             </div>
-            <div className="header-title">
-                <h2>{title}</h2>
+            <div className="page-heading">
+                <span className="page-kicker">{kicker}</span>
+                <h1 className="page-title">{title}</h1>
+                {subtitle && <p className="page-subtitle">{subtitle}</p>}
             </div>
-            <div className="header-toggle">
-                <button onClick={toggleTheme} className="theme-toggle-button">
-                    {isDarkMode ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />}
-                </button>
-                <button onClick={handleLogout} className="logout-button">
-                    <LogoutIcon />
-                </button>
-            </div>
-        </div>
+        </>
     );
 };
 

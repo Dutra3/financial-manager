@@ -60,7 +60,7 @@ const Profile = () => {
             <main className="profile-container">
                 <SideBar page="profile"/>
                 <div className="profile-content">
-                    <Header title="Profile"/>
+                    <Header kicker="CONTA" title="Perfil" subtitle="Seus dados pessoais, contas e sessões."/>
                     <Box sx={{ display: "flex", justifyContent: "center", padding: 4 }}>
                         <CircularProgress />
                     </Box>
@@ -74,7 +74,7 @@ const Profile = () => {
             <main className="profile-container">
                 <SideBar page="profile"/>
                 <div className="profile-content">
-                    <Header title="Profile"/>
+                    <Header kicker="CONTA" title="Perfil" subtitle="Seus dados pessoais, contas e sessões."/>
                     <Paper sx={{ padding: 4, textAlign: "center", backgroundColor: "var(--primary-color)" }}>
                         <Typography sx={{ color: "var(--text-color)" }}>
                             No profile found. Please create a profile first.
@@ -89,7 +89,7 @@ const Profile = () => {
         <main className="profile-container">
             <SideBar page="profile"/>
             <div className="profile-content">
-                <Header title="Profile"/>
+                <Header kicker="CONTA" title="Perfil" subtitle="Seus dados pessoais, contas e sessões."/>
 
                 <div className="profile-info">
                     <div className="profile-header">

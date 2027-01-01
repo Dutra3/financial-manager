@@ -13,7 +13,6 @@ import { HistoryChart } from "./components/HistoryChart";
 import { AssetCatalog } from "./components/AssetCatalog";
 import { ActivityFeed } from "./components/ActivityFeed";
 import "./Wallet.css";
-import { useUserName } from "../../hooks/useUserName";
 
 type WalletTab = "summary" | "activity" | "catalog";
 
@@ -24,7 +23,6 @@ const WALLET_TABS: { value: WalletTab; label: string }[] = [
 ];
 
 const Wallet = () => {
-    const name = useUserName();
     const [walletTab, setWalletTab] = useState<WalletTab>("summary");
     const [activeTab, setActiveTab] = useState<AssetType>("STOCK");
     const [modalOpen, setModalOpen] = useState(false);
@@ -63,7 +61,7 @@ const Wallet = () => {
         <main className="wallet-container">
             <SideBar page="wallet"/>
             <div className="wallet-content">
-                <Header title={`Olá, ${name}. Você está na aba de Carteira. Aqui você encontra os ativos disponíveis e pode registrar suas compras.`}/>
+                <Header kicker="INVESTIMENTOS" title="Carteira" subtitle="Ativos disponíveis, posições e histórico de compras."/>
 
                 <WalletSummary
                     positions={positions}
