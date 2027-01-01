@@ -8,6 +8,7 @@ import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalance
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
 import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined';
+import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 import EventAvailableOutlinedIcon from '@mui/icons-material/EventAvailableOutlined';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import { getBudgetAlerts, BudgetAlert } from '../../api/budgetApi';
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
     { to: "/wallet", key: "wallet", label: "Wallet", icon: <AccountBalanceWalletOutlinedIcon /> },
     { to: "/goals", key: "goals", label: "Goals", icon: <FlagOutlinedIcon /> },
     { to: "/budgets", key: "budgets", label: "Budgets", icon: <AccountBalanceOutlinedIcon /> },
+    { to: "/calendar", key: "calendar", label: "Calendar", icon: <CalendarMonthOutlinedIcon /> },
     { to: "/closing", key: "closing", label: "Monthly Closing", icon: <EventAvailableOutlinedIcon /> },
     { to: "/profile", key: "profile", label: "Profile", icon: <AccountCircleOutlinedIcon /> },
 ];

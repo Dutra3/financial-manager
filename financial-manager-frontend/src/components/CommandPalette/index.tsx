@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, InputBase, List, ListItemButton, ListItemIcon, ListItemText, Typography } from "@mui/material";
+import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 import EventAvailableOutlinedIcon from '@mui/icons-material/EventAvailableOutlined';
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import PaidOutlinedIcon from "@mui/icons-material/PaidOutlined";
@@ -54,6 +55,7 @@ const CommandPalette = () => {
         { id: "nav-wallet", label: "Go to Wallet", icon: <AccountBalanceWalletOutlinedIcon fontSize="small" />, action: () => navigate("/wallet") },
         { id: "nav-goals", label: "Go to Goals", icon: <FlagOutlinedIcon fontSize="small" />, action: () => navigate("/goals") },
         { id: "nav-budgets", label: "Go to Budgets", icon: <AccountBalanceOutlinedIcon fontSize="small" />, action: () => navigate("/budgets") },
+        { id: "nav-calendar", label: "Go to Calendar", icon: <CalendarMonthOutlinedIcon fontSize="small" />, action: () => navigate("/calendar") },
         { id: "nav-closing", label: "Go to Monthly Closing", icon: <EventAvailableOutlinedIcon fontSize="small" />, action: () => navigate("/closing") },
         { id: "nav-profile", label: "Go to Profile", icon: <AccountCircleOutlinedIcon fontSize="small" />, action: () => navigate("/profile") },
     ], [navigate]);
