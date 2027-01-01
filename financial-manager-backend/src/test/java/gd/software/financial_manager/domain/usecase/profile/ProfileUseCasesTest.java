@@ -49,6 +49,20 @@ class ProfileUseCasesTest {
     }
 
     @Test
+    void createProfile_should_refuse_a_second_profile_for_the_same_user() {
+        UUID userId = UUID.randomUUID();
+        Profile existing = new Profile(PROFILE_ID, "Gabriel Dutra", "Developer",
+                new BigDecimal("5500.00"), 7, new BigDecimal("1200.00"), new BigDecimal("10000.00"));
+        Profile input = new Profile(null, "Another", "Developer",
+                new BigDecimal("1.00"), 1, new BigDecimal("0"), new BigDecimal("1.00"));
+        input.setUserId(userId);
+        when(allProfiles.byUserId(userId)).thenReturn(Optional.of(existing));
+
+        assertThatThrownBy(() -> createProfile.use(input)).isInstanceOf(IllegalArgumentException.class);
+        verify(allProfiles, never()).save(any());
+    }
+
+    @Test
     void fetchProfile_by_should_return_profile_when_found() {
         Profile profile = new Profile(PROFILE_ID, "Gabriel Dutra", "Developer",
                 new BigDecimal("5500.00"), 7, new BigDecimal("1200.00"), new BigDecimal("10000.00"));

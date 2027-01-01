@@ -20,6 +20,10 @@ public class CreateProfile {
     public Profile use(Profile profile) {
         logger.info("Create Profile with name {}", profile.name());
 
+        if (profile.userId() != null && allProfiles.byUserId(profile.userId()).isPresent()) {
+            throw new IllegalArgumentException("A profile already exists for this user.");
+        }
+
         return allProfiles.save(profile);
     }
 }
