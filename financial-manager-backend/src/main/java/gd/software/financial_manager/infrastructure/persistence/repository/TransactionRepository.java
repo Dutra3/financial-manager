@@ -20,6 +20,11 @@ public interface TransactionRepository extends JpaRepository<TransactionRow, UUI
 
     Page<TransactionRow> findByUserId(UUID id, Pageable pageable);
 
+    // Native on purpose: @SQLRestriction hides soft-deleted rows from entity queries,
+    // but those rows still hold the foreign key to the account.
+    @Query(value = "SELECT COUNT(*) FROM gd_transaction WHERE account_id = :accountId", nativeQuery = true)
+    long countAllByAccountId(@Param("accountId") UUID accountId);
+
     @Query("SELECT t.externalId FROM TransactionRow t WHERE t.user.id = :userId AND t.account.id = :accountId AND t.externalId IS NOT NULL")
     List<String> findExternalIds(@Param("userId") UUID userId, @Param("accountId") UUID accountId);
 

@@ -93,6 +93,11 @@ public class AllTransactionsPersistent implements AllTransactions {
     }
 
     @Override
+    public boolean existsByAccount(UUID accountId) {
+        return repository.countAllByAccountId(accountId) > 0;
+    }
+
+    @Override
     public Set<String> externalIdsBy(UUID userId, UUID accountId) {
         return new HashSet<>(repository.findExternalIds(userId, accountId));
     }

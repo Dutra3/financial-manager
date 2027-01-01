@@ -29,5 +29,7 @@ public interface AllTransactions {
 
     Optional<Transaction> byId(UUID id);
 
+    boolean existsByAccount(UUID accountId);
+
     Set<String> externalIdsBy(UUID userId, UUID accountId);
 }
