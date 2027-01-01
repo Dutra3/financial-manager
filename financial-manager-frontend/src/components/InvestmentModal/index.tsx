@@ -115,8 +115,9 @@ const InvestmentModal = ({ open, onClose, title, itemName, itemPrice, onSubmit, 
                             }}
                         />
                         <FormControl size="small" fullWidth>
-                            <InputLabel sx={{ color: "var(--text-color)" }}>Type</InputLabel>
+                            <InputLabel id="im-type" sx={{ color: "var(--text-color)" }}>Type</InputLabel>
                             <Select
+                                labelId="im-type"
                                 value={type}
                                 label="Type"
                                 onChange={(e) => setType(e.target.value)}

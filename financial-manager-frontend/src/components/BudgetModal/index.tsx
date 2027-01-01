@@ -67,8 +67,9 @@ const BudgetModal = ({ open, onClose, onSubmit }: BudgetModalProps) => {
                 <form onSubmit={handleSubmit}>
                     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                         <FormControl size="small" fullWidth required>
-                            <InputLabel sx={{ color: "var(--text-color)" }}>Category</InputLabel>
+                            <InputLabel id="bm-category" sx={{ color: "var(--text-color)" }}>Category</InputLabel>
                             <Select
+                                labelId="bm-category"
                                 value={categoryId}
                                 onChange={(e) => setCategoryId(e.target.value)}
                                 label="Category"
@@ -94,8 +95,9 @@ const BudgetModal = ({ open, onClose, onSubmit }: BudgetModalProps) => {
                         />
                         <Box sx={{ display: "flex", gap: 2 }}>
                             <FormControl size="small" fullWidth>
-                                <InputLabel sx={{ color: "var(--text-color)" }}>Month</InputLabel>
+                                <InputLabel id="bm-month" sx={{ color: "var(--text-color)" }}>Month</InputLabel>
                                 <Select
+                                    labelId="bm-month"
                                     value={month}
                                     onChange={(e) => setMonth(e.target.value as number)}
                                     label="Month"

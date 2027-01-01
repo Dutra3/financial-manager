@@ -124,8 +124,8 @@ const AccountsSection = () => {
                     <TextField label="Account Name" value={name} onChange={(e) => setName(e.target.value)}
                         required size="small" sx={inputSx} />
                     <FormControl size="small" fullWidth>
-                        <InputLabel sx={{ color: "var(--text-color)" }}>Type</InputLabel>
-                        <Select value={type} label="Type" onChange={(e) => setType(e.target.value)} sx={selectSx}>
+                        <InputLabel id="as-type" sx={{ color: "var(--text-color)" }}>Type</InputLabel>
+                        <Select labelId="as-type" value={type} label="Type" onChange={(e) => setType(e.target.value)} sx={selectSx}>
                             <MenuItem value="CHECKING">Checking</MenuItem>
                             <MenuItem value="SAVINGS">Savings</MenuItem>
                             <MenuItem value="CASH">Cash</MenuItem>
@@ -145,14 +145,14 @@ const AccountsSection = () => {
             {showTransfer && (
                 <Box sx={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 2 }}>
                     <FormControl size="small" fullWidth>
-                        <InputLabel sx={{ color: "var(--text-color)" }}>From</InputLabel>
-                        <Select value={fromId} label="From" onChange={(e) => setFromId(e.target.value)} sx={selectSx}>
+                        <InputLabel id="as-from" sx={{ color: "var(--text-color)" }}>From</InputLabel>
+                        <Select labelId="as-from" value={fromId} label="From" onChange={(e) => setFromId(e.target.value)} sx={selectSx}>
                             {accounts.map((a) => <MenuItem key={a.id} value={a.id}>{a.name}</MenuItem>)}
                         </Select>
                     </FormControl>
                     <FormControl size="small" fullWidth>
-                        <InputLabel sx={{ color: "var(--text-color)" }}>To</InputLabel>
-                        <Select value={toId} label="To" onChange={(e) => setToId(e.target.value)} sx={selectSx}>
+                        <InputLabel id="as-to" sx={{ color: "var(--text-color)" }}>To</InputLabel>
+                        <Select labelId="as-to" value={toId} label="To" onChange={(e) => setToId(e.target.value)} sx={selectSx}>
                             {accounts.filter((a) => a.id !== fromId).map((a) => <MenuItem key={a.id} value={a.id}>{a.name}</MenuItem>)}
                         </Select>
                     </FormControl>

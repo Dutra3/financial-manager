@@ -12,6 +12,7 @@ const CurrencyToggle: React.FC<CurrencyToggleProps> = ({ currency, onChange }) =
     return (
         <FormControl size="small" sx={{ minWidth: 200, marginBottom: 2 }}>
             <Select
+                aria-label="Currency"
                 value={currency}
                 onChange={(e) => onChange(e.target.value as Currency)}
                 sx={{

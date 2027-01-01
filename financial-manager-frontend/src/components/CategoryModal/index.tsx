@@ -69,8 +69,9 @@ const CategoryModal = ({ open, onClose }: CategoryModalProps) => {
                             sx={{ input: { color: "var(--text-color)" }, label: { color: "var(--text-color)" } }}
                         />
                         <FormControl size="small" fullWidth>
-                            <InputLabel sx={{ color: "var(--text-color)" }}>Type</InputLabel>
+                            <InputLabel id="cm-type" sx={{ color: "var(--text-color)" }}>Type</InputLabel>
                             <Select
+                                labelId="cm-type"
                                 value={type}
                                 onChange={(e) => setType(e.target.value as CategoryType)}
                                 label="Type"

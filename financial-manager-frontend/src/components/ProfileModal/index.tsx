@@ -126,8 +126,9 @@ const ProfileModal = ({ open, onClose, profile, onSubmit }: ProfileModalProps) =
                             sx={{ input: { color: "var(--text-color)" }, label: { color: "var(--text-color)" } }}
                         />
                         <FormControl size="small" fullWidth>
-                            <InputLabel sx={{ color: "var(--text-color)" }}>Currency</InputLabel>
+                            <InputLabel id="pm-currency" sx={{ color: "var(--text-color)" }}>Currency</InputLabel>
                             <Select
+                                labelId="pm-currency"
                                 value={currency}
                                 label="Currency"
                                 onChange={(e) => setCurrency(e.target.value)}
@@ -139,8 +140,9 @@ const ProfileModal = ({ open, onClose, profile, onSubmit }: ProfileModalProps) =
                             </Select>
                         </FormControl>
                         <FormControl size="small" fullWidth>
-                            <InputLabel sx={{ color: "var(--text-color)" }}>Theme</InputLabel>
+                            <InputLabel id="pm-theme" sx={{ color: "var(--text-color)" }}>Theme</InputLabel>
                             <Select
+                                labelId="pm-theme"
                                 value={theme}
                                 label="Theme"
                                 onChange={(e) => setTheme(e.target.value)}
