@@ -21,6 +21,7 @@ export interface TestUser {
 export interface UserApi {
     createTransaction(t: { name: string; amount: number; paymentDate: string; categoryId: string; accountId?: string }): Promise<void>;
     createAccount(name: string): Promise<string>;
+    createImportRule(rule: { pattern: string; categoryId: string; accountId?: string; matchType?: string; direction?: string }): Promise<void>;
 }
 
 const expectOk = async (response: Awaited<ReturnType<APIRequestContext["post"]>>, what: string) => {
@@ -50,6 +51,12 @@ const createUser = async (request: APIRequestContext, withProfile = true): Promi
                 headers,
                 data: { name: t.name, description: "", amount: t.amount, paymentDate: t.paymentDate, categoryId: t.categoryId, userId, accountId: t.accountId },
             }), "create transaction");
+        },
+        async createImportRule(rule) {
+            await expectOk(await request.post(`${API}/import-rules`, {
+                headers,
+                data: { accountId: rule.accountId ?? null, matchType: rule.matchType ?? "MEMO", pattern: rule.pattern, direction: rule.direction ?? "ANY", categoryId: rule.categoryId },
+            }), "create import rule");
         },
         async createAccount(name) {
             const response = await request.post(`${API}/accounts`, { headers, data: { name, type: "CHECKING", initialBalance: 0 } });

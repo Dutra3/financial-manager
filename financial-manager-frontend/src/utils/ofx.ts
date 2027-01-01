@@ -1,6 +1,7 @@
 export interface OfxTransaction {
     fitId: string;
     name: string;
+    trnType: string;
     description: string;
     amount: number;
     date: string;
@@ -33,6 +34,7 @@ export const parseOfx = (text: string): OfxTransaction[] => {
         const memo = tagValue(block, "MEMO");
         return [{
             fitId: tagValue(block, "FITID"),
+            trnType: tagValue(block, "TRNTYPE"),
             name: name || memo || "Imported transaction",
             description: name ? memo : "",
             amount,

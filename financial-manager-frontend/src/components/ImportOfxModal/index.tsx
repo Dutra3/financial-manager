@@ -1,12 +1,15 @@
 import { useState, useEffect, useMemo } from "react";
-import { Modal, Box, Typography, Button, Select, MenuItem, FormControl, InputLabel, Alert } from "@mui/material";
+import { Modal, Box, Typography, Button, Select, MenuItem, FormControl, InputLabel, Alert, TextField } from "@mui/material";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getCategories, Category } from "../../api/categoryApi";
 import { getAccounts } from "../../api/accountApi";
+import { getImportRules, createImportRule, deleteImportRule, ImportRule, RuleDirection } from "../../api/importRuleApi";
 import { importTransactions } from "../../api/transactionApi";
 import { getUserId } from "../../utils/auth";
 import { parseOfx, decodeOfx, OfxTransaction } from "../../utils/ofx";
 import { getErrorMessage } from "../../utils/errors";
+import { categoryIdFor, countRuleMatches } from "../../utils/importRules";
+import { FiTrash2 } from "react-icons/fi";
 
 interface ImportOfxModalProps {
     open: boolean;
@@ -44,6 +47,11 @@ const ImportOfxModal = ({ open, onClose }: ImportOfxModalProps) => {
     const [debitCategory, setDebitCategory] = useState("");
     const [creditCategory, setCreditCategory] = useState("");
     const [accountId, setAccountId] = useState("");
+    const [ruleMatchType, setRuleMatchType] = useState<"MEMO" | "TRNTYPE">("MEMO");
+    const [rulePattern, setRulePattern] = useState("");
+    const [ruleDirection, setRuleDirection] = useState<RuleDirection>("ANY");
+    const [ruleScope, setRuleScope] = useState<"account" | "all">("account");
+    const [ruleCategory, setRuleCategory] = useState("");
     const [message, setMessage] = useState<{ severity: "success" | "error"; text: string } | null>(null);
 
     const { data: categories = [] } = useQuery<Category[]>({
@@ -54,6 +62,11 @@ const ImportOfxModal = ({ open, onClose }: ImportOfxModalProps) => {
     const { data: accounts = [] } = useQuery({
         queryKey: ["accounts", getUserId()],
         queryFn: () => getAccounts(getUserId()),
+        enabled: open,
+    });
+    const { data: rules = [] } = useQuery<ImportRule[]>({
+        queryKey: ["importRules", accountId],
+        queryFn: () => getImportRules(accountId || undefined),
         enabled: open,
     });
 
@@ -72,7 +85,30 @@ const ImportOfxModal = ({ open, onClose }: ImportOfxModalProps) => {
     const creditCategories = useMemo(() => categories.filter((c) => c.type.toLowerCase() === "credit"), [categories]);
     const debits = rows.filter((r) => r.amount < 0).length;
     const credits = rows.length - debits;
+    const ruleMatches = countRuleMatches(rows, rules);
     const ready = rows.length > 0 && !!accountId && (debits === 0 || !!debitCategory) && (credits === 0 || !!creditCategory);
+
+    const ruleMutation = useMutation({
+        mutationFn: () => createImportRule({
+            accountId: ruleScope === "account" ? accountId : null,
+            matchType: ruleMatchType,
+            pattern: rulePattern.trim(),
+            direction: ruleDirection,
+            categoryId: ruleCategory,
+        }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["importRules"] });
+            setRulePattern("");
+            setRuleCategory("");
+        },
+        onError: (err: any) => setMessage({ severity: "error", text: getErrorMessage(err, "Failed to save the rule.") }),
+    });
+
+    const deleteRuleMutation = useMutation({
+        mutationFn: deleteImportRule,
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ["importRules"] }),
+        onError: (err: any) => setMessage({ severity: "error", text: getErrorMessage(err, "Failed to delete the rule.") }),
+    });
 
     const mutation = useMutation({
         mutationFn: () => importTransactions({
@@ -82,12 +118,12 @@ const ImportOfxModal = ({ open, onClose }: ImportOfxModalProps) => {
                 description: r.description,
                 amount: Math.abs(r.amount),
                 paymentDate: r.date,
-                categoryId: r.amount < 0 ? debitCategory : creditCategory,
+                categoryId: categoryIdFor(r, rules) ?? (r.amount < 0 ? debitCategory : creditCategory),
                 externalId: r.fitId || null,
             })),
         }),
         onSuccess: (result) => {
-            ["transactions", "currentBalance", "net-worth", "accounts", "budgetAlerts", "monthlyClosing"]
+            ["transactions", "currentBalance", "net-worth", "accounts", "budgetAlerts", "monthlyClosing", "importRules"]
                 .forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
             setMessage({ severity: "success", text: `Imported ${result.imported} transactions, skipped ${result.skipped} duplicates.` });
             setRows([]);
@@ -163,6 +199,73 @@ const ImportOfxModal = ({ open, onClose }: ImportOfxModalProps) => {
                                     {accounts.map((a) => <MenuItem key={a.id} value={a.id}>{a.name}</MenuItem>)}
                                 </Select>
                             </FormControl>
+
+                            {ruleMatches > 0 && (
+                                <Typography sx={{ color: "var(--text-color)", fontSize: "0.85rem", opacity: 0.8 }}>
+                                    {ruleMatches} of {rows.length} transactions will use a saved category rule.
+                                </Typography>
+                            )}
+
+                            <Box sx={{ border: "1px solid var(--text-color)", borderRadius: 1, p: 1.5 }}>
+                                <Typography sx={{ color: "var(--text-color)", fontSize: "0.9rem", fontWeight: 600, mb: 1 }}>
+                                    Category rules
+                                </Typography>
+                                {rules.length === 0 && (
+                                    <Typography sx={{ color: "var(--text-color)", fontSize: "0.8rem", opacity: 0.7, mb: 1 }}>
+                                        No saved rules{accountId ? " for this account" : ""}. Map a memo or transaction type to a category once and it applies to every future import.
+                                    </Typography>
+                                )}
+                                {rules.map((rule) => (
+                                    <Box key={rule.id} sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, py: 0.5 }}>
+                                        <Typography sx={{ color: "var(--text-color)", fontSize: "0.85rem" }}>
+                                            {rule.matchType === "TRNTYPE" ? `type = ${rule.pattern}` : `contains "${rule.pattern}"`} · {rule.direction.toLowerCase()} · {categories.find((c) => c.id === rule.categoryId)?.name ?? "category"}
+                                            {rule.accountId ? "" : " · all accounts"}
+                                        </Typography>
+                                        <Button size="small" color="error" onClick={() => deleteRuleMutation.mutate(rule.id)} sx={{ minWidth: 0, p: 0.5 }}>
+                                            <FiTrash2 />
+                                        </Button>
+                                    </Box>
+                                ))}
+                                <Box sx={{ display: "flex", flexDirection: "column", gap: 1, mt: 1 }}>
+                                    <Box sx={{ display: "flex", gap: 1 }}>
+                                        <FormControl size="small" sx={{ minWidth: 110 }}>
+                                            <Select value={ruleMatchType} onChange={(e) => setRuleMatchType(e.target.value as "MEMO" | "TRNTYPE")} sx={selectSx} inputProps={{ "aria-label": "Rule match type" }}>
+                                                <MenuItem value="MEMO">Memo contains</MenuItem>
+                                                <MenuItem value="TRNTYPE">Type equals</MenuItem>
+                                            </Select>
+                                        </FormControl>
+                                        <FormControl size="small" sx={{ minWidth: 100 }}>
+                                            <Select value={ruleDirection} onChange={(e) => setRuleDirection(e.target.value as RuleDirection)} sx={selectSx} inputProps={{ "aria-label": "Rule direction" }}>
+                                                <MenuItem value="ANY">Any</MenuItem>
+                                                <MenuItem value="DEBIT">Expenses</MenuItem>
+                                                <MenuItem value="CREDIT">Income</MenuItem>
+                                            </Select>
+                                        </FormControl>
+                                        {accountId && (
+                                            <FormControl size="small" sx={{ minWidth: 110 }}>
+                                                <Select value={ruleScope} onChange={(e) => setRuleScope(e.target.value as "account" | "all")} sx={selectSx} inputProps={{ "aria-label": "Rule scope" }}>
+                                                    <MenuItem value="account">This account</MenuItem>
+                                                    <MenuItem value="all">All accounts</MenuItem>
+                                                </Select>
+                                            </FormControl>
+                                        )}
+                                    </Box>
+                                    <TextField size="small" label={ruleMatchType === "TRNTYPE" ? "Type (e.g. DEBIT)" : "Text in memo or name"} value={rulePattern}
+                                        onChange={(e) => setRulePattern(e.target.value)} sx={{ input: { color: "var(--text-color)" }, label: { color: "var(--text-color)" } }} />
+                                    <Box sx={{ display: "flex", gap: 1 }}>
+                                        <FormControl size="small" fullWidth>
+                                            <InputLabel id="import-rule-category" sx={{ color: "var(--text-color)" }}>Category</InputLabel>
+                                            <Select labelId="import-rule-category" value={ruleCategory} label="Category" onChange={(e) => setRuleCategory(e.target.value)} sx={selectSx}>
+                                                {categories.map((c) => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
+                                            </Select>
+                                        </FormControl>
+                                        <Button variant="outlined" disabled={!rulePattern.trim() || !ruleCategory || ruleMutation.isPending}
+                                            onClick={() => ruleMutation.mutate()} sx={{ color: "var(--text-color)", borderColor: "var(--text-color)", whiteSpace: "nowrap" }}>
+                                            Add rule
+                                        </Button>
+                                    </Box>
+                                </Box>
+                            </Box>
                         </>
                     )}
 
