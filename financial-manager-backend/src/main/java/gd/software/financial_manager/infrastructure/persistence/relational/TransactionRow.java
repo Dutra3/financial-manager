@@ -49,4 +49,7 @@ public class TransactionRow extends AuditRow {
 
     @Column(name = "recurring_group_id")
     private UUID recurringGroupId;
+
+    @Column(name = "external_id", length = 100)
+    private String externalId;
 }

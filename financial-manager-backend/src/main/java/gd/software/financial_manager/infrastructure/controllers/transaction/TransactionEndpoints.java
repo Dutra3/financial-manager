@@ -78,7 +78,7 @@ public class TransactionEndpoints {
     @PostMapping("/import")
     public ResponseEntity<Map<String, Integer>> importAll(@Valid @RequestBody ImportTransactionsDTO dto) {
         List<ImportTransactions.Row> rows = dto.rows().stream()
-                .map(r -> new ImportTransactions.Row(r.name(), r.description(), r.amount(), r.paymentDate(), r.categoryId()))
+                .map(r -> new ImportTransactions.Row(r.name(), r.description(), r.amount(), r.paymentDate(), r.categoryId(), r.externalId()))
                 .toList();
         ImportTransactions.Result result = importTransactions.use(SecurityUtils.currentUserId(), dto.accountId(), rows);
         return ResponseEntity.ok(Map.of("imported", result.imported(), "skipped", result.skipped()));

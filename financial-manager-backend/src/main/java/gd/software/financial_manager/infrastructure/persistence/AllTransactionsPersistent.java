@@ -18,8 +18,10 @@ import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 @Component
@@ -88,6 +90,11 @@ public class AllTransactionsPersistent implements AllTransactions {
         return repository.findByUserIdAndType(id, CategoryTypeRow.valueOf(type.name())).stream()
                 .map(Installment::new)
                 .toList();
+    }
+
+    @Override
+    public Set<String> externalIdsBy(UUID userId, UUID accountId) {
+        return new HashSet<>(repository.findExternalIds(userId, accountId));
     }
 
     @Override

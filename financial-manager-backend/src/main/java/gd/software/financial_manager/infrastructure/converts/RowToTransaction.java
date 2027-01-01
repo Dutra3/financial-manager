@@ -6,9 +6,12 @@ import gd.software.financial_manager.infrastructure.persistence.relational.Trans
 public class RowToTransaction {
 
     public static Transaction convert(TransactionRow row) {
-        return new Transaction(row.getId(), row.getName(), row.getDescription(), row.getAmount(), row.getPaymentDate(),
-                RowToCategory.convert(row.getCategory()), row.getUser() != null ? row.getUser().getId() : null,
+        Transaction transaction = new Transaction(row.getId(), row.getName(), row.getDescription(), row.getAmount(),
+                row.getPaymentDate(), RowToCategory.convert(row.getCategory()),
+                row.getUser() != null ? row.getUser().getId() : null,
                 row.getAccount() != null ? row.getAccount().getId() : null,
                 row.getRecurringGroupId());
+        transaction.setExternalId(row.getExternalId());
+        return transaction;
     }
 }

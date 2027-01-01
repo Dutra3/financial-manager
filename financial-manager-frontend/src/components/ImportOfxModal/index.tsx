@@ -71,17 +71,18 @@ const ImportOfxModal = ({ open, onClose }: ImportOfxModalProps) => {
     const creditCategories = useMemo(() => categories.filter((c) => c.type.toLowerCase() === "credit"), [categories]);
     const debits = rows.filter((r) => r.amount < 0).length;
     const credits = rows.length - debits;
-    const ready = rows.length > 0 && (debits === 0 || !!debitCategory) && (credits === 0 || !!creditCategory);
+    const ready = rows.length > 0 && !!accountId && (debits === 0 || !!debitCategory) && (credits === 0 || !!creditCategory);
 
     const mutation = useMutation({
         mutationFn: () => importTransactions({
-            accountId: accountId || null,
+            accountId,
             rows: rows.map((r) => ({
                 name: r.name,
                 description: r.description,
                 amount: Math.abs(r.amount),
                 paymentDate: r.date,
                 categoryId: r.amount < 0 ? debitCategory : creditCategory,
+                externalId: r.fitId || null,
             })),
         }),
         onSuccess: (result) => {
@@ -152,10 +153,12 @@ const ImportOfxModal = ({ open, onClose }: ImportOfxModalProps) => {
                                     </Select>
                                 </FormControl>
                             )}
+                            {accounts.length === 0 && (
+                                <Alert severity="info">Create an account in your profile first: the bank statement IDs are tracked per account to avoid duplicates.</Alert>
+                            )}
                             <FormControl size="small" fullWidth>
-                                <InputLabel sx={{ color: "var(--text-color)" }}>Account (optional)</InputLabel>
-                                <Select value={accountId} label="Account (optional)" onChange={(e) => setAccountId(e.target.value)} sx={selectSx}>
-                                    <MenuItem value="">No account</MenuItem>
+                                <InputLabel sx={{ color: "var(--text-color)" }}>Account</InputLabel>
+                                <Select value={accountId} label="Account" onChange={(e) => setAccountId(e.target.value)} sx={selectSx}>
                                     {accounts.map((a) => <MenuItem key={a.id} value={a.id}>{a.name}</MenuItem>)}
                                 </Select>
                             </FormControl>

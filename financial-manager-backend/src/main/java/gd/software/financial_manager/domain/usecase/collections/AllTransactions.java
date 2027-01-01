@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface AllTransactions {
@@ -27,4 +28,6 @@ public interface AllTransactions {
     List<Installment> byUserIdAndType(UUID id, CategoryType type);
 
     Optional<Transaction> byId(UUID id);
+
+    Set<String> externalIdsBy(UUID userId, UUID accountId);
 }

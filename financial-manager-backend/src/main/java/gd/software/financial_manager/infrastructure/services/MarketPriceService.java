@@ -48,9 +48,15 @@ public class MarketPriceService {
         return RestClient.builder().requestFactory(factory).build();
     }
 
+    // ShedLock cannot wrap methods returning a primitive, so the scheduled entry
+    // point is void and delegates to refreshPrices(), which the API also calls.
     @Scheduled(initialDelayString = "${market.refresh-initial-delay-ms:60000}",
             fixedDelayString = "${market.refresh-interval-ms:1800000}")
     @SchedulerLock(name = "marketPriceRefresh", lockAtLeastFor = "PT1M", lockAtMostFor = "PT10M")
+    public void scheduledRefresh() {
+        refreshPrices();
+    }
+
     public int refreshPrices() {
         List<AssetRow> assets = assetRepository.findAll().stream()
                 .filter(a -> a.getTicker() != null && !a.getTicker().isBlank())

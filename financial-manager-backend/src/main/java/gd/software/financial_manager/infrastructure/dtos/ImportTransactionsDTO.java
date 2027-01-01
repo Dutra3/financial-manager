@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.UUID;
 
 public record ImportTransactionsDTO(
-        UUID accountId,
+        @NotNull UUID accountId,
         @NotEmpty @Size(max = 1000) @Valid List<Row> rows
 ) {
     public record Row(
@@ -21,6 +21,7 @@ public record ImportTransactionsDTO(
             String description,
             @NotNull @DecimalMin(value = "0.00", inclusive = false) BigDecimal amount,
             @NotNull LocalDate paymentDate,
-            @NotNull UUID categoryId
+            @NotNull UUID categoryId,
+            @Size(max = 100) String externalId
     ) {}
 }

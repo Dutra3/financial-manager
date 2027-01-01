@@ -20,6 +20,9 @@ public interface TransactionRepository extends JpaRepository<TransactionRow, UUI
 
     Page<TransactionRow> findByUserId(UUID id, Pageable pageable);
 
+    @Query("SELECT t.externalId FROM TransactionRow t WHERE t.user.id = :userId AND t.account.id = :accountId AND t.externalId IS NOT NULL")
+    List<String> findExternalIds(@Param("userId") UUID userId, @Param("accountId") UUID accountId);
+
     // Excludes the internal "Transfer" category (see TransferBetweenAccounts):
     // moving money between a user's own accounts is not income or expense,
     // and counting both legs would inflate credits and debits in dashboards

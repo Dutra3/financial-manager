@@ -15,6 +15,7 @@ public class Transaction {
     private UUID userId;
     private UUID accountId;
     private UUID recurringGroupId;
+    private String externalId;
 
     public Transaction(UUID id, String name, String description, BigDecimal amount, LocalDate paymentDate, Category category) {
         this(id, name, description, amount, paymentDate, category, null);
@@ -104,6 +105,14 @@ public class Transaction {
 
     public void setAccountId(UUID accountId) {
         this.accountId = accountId;
+    }
+
+    public String externalId() {
+        return externalId;
+    }
+
+    public void setExternalId(String externalId) {
+        this.externalId = externalId;
     }
 
     public UUID recurringGroupId() {

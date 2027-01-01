@@ -97,10 +97,11 @@ export interface ImportRow {
     description: string,
     amount: number,
     paymentDate: string,
-    categoryId: string
+    categoryId: string,
+    externalId?: string | null
 };
 
-export const importTransactions = async (payload: { accountId?: string | null, rows: ImportRow[] }): Promise<{ imported: number, skipped: number }> => {
+export const importTransactions = async (payload: { accountId: string, rows: ImportRow[] }): Promise<{ imported: number, skipped: number }> => {
     const response = await apiClient.post('/transactions/import', payload);
     return response.data;
 };

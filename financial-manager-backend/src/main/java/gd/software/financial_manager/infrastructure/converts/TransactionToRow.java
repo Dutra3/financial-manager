@@ -28,6 +28,8 @@ public class TransactionToRow {
             builder.recurringGroupId(transaction.recurringGroupId());
         }
 
+        builder.externalId(transaction.externalId());
+
         return builder.build();
     }
 }
