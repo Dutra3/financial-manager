@@ -66,6 +66,17 @@
 
 .page-heading {
     padding: 4px 0 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .page-kicker {
@@ -151,6 +162,15 @@
 
     .page-heading {
         padding-bottom: 16px;
+    }
+
+    .page-heading-text,
+    .page-actions {
+        width: 100%;
+    }
+
+    .page-actions > * {
+        flex: 1 1 auto;
     }
 
     .page-title {

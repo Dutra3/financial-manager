@@ -15,12 +15,13 @@ interface HeaderProps {
     kicker: string;
     title: string;
     subtitle?: string;
+    actions?: React.ReactNode;
 }
 
 const getInitials = (name?: string) =>
     (name ?? "").split(" ").filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "?";
 
-const Header: React.FC<HeaderProps> = ({ kicker, title, subtitle }) => {
+const Header: React.FC<HeaderProps> = ({ kicker, title, subtitle, actions }) => {
     const queryClient = useQueryClient();
     const navigate = useNavigate();
     const [isDarkMode, setIsDarkMode] = useState(() => getStoredTheme() === 'dark');
@@ -101,9 +102,12 @@ const Header: React.FC<HeaderProps> = ({ kicker, title, subtitle }) => {
                 </div>
             </div>
             <div className="page-heading">
-                <span className="page-kicker">{kicker}</span>
-                <h1 className="page-title">{title}</h1>
-                {subtitle && <p className="page-subtitle">{subtitle}</p>}
+                <div className="page-heading-text">
+                    <span className="page-kicker">{kicker}</span>
+                    <h1 className="page-title">{title}</h1>
+                    {subtitle && <p className="page-subtitle">{subtitle}</p>}
+                </div>
+                {actions && <div className="page-actions">{actions}</div>}
             </div>
         </>
     );

@@ -69,7 +69,24 @@ const Budgets = () => {
         <main className="budgets-container">
             <SideBar page="budgets"/>
             <div className="budgets-content">
-                <Header kicker="PLANEJAMENTO" title="Orçamentos" subtitle="Defina limites de gastos por categoria."/>
+                <Header kicker="PLANEJAMENTO" title="Orçamentos" subtitle="Defina limites de gastos por categoria."
+                    actions={<>
+                        <Button
+                            variant="outlined"
+                            startIcon={<FiDownload />}
+                            onClick={handleExport}
+                        >
+                            Export CSV
+                        </Button>
+                        <Button
+                            variant="contained"
+                            startIcon={<FiPlusCircle />}
+                            onClick={() => setModalOpen(true)}
+                        >
+                            Add Budget
+                        </Button>
+                    </>}
+                />
 
                 {warningAlerts.length > 0 && (
                     <Box sx={{ marginBottom: 3, display: "flex", flexDirection: "column", gap: 1 }}>
@@ -85,28 +102,6 @@ const Budgets = () => {
                         ))}
                     </Box>
                 )}
-
-                <Box className="budgets-toolbar" sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2, flexWrap: "wrap", gap: 1 }}>
-                    <Typography variant="h5" sx={{ color: "var(--text-color)" }}>
-                        Budgets
-                    </Typography>
-                    <Box sx={{ display: "flex", gap: 1 }}>
-                        <Button
-                            variant="outlined"
-                            startIcon={<FiDownload />}
-                            onClick={handleExport}
-                        >
-                            Export CSV
-                        </Button>
-                        <Button
-                            variant="contained"
-                            startIcon={<FiPlusCircle />}
-                            onClick={() => setModalOpen(true)}
-                        >
-                            Add Budget
-                        </Button>
-                    </Box>
-                </Box>
 
                 {isLoading ? (
                     <Box sx={{ display: "flex", justifyContent: "center", padding: 4 }}>

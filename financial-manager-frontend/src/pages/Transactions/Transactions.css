@@ -92,10 +92,6 @@
         display: none;
     }
 
-    .transaction-toolbar > button {
-        flex: 1 1 auto;
-    }
-
     .transaction-filters {
         width: 100%;
         margin-left: 0 !important;

@@ -89,7 +89,9 @@ const Profile = () => {
         <main className="profile-container">
             <SideBar page="profile"/>
             <div className="profile-content">
-                <Header kicker="CONTA" title="Perfil" subtitle="Seus dados pessoais, contas e sessões."/>
+                <Header kicker="CONTA" title="Perfil" subtitle="Seus dados pessoais, contas e sessões."
+                    actions={<button className="btn-primary" onClick={() => setModalOpen(true)}>Edit Perfil</button>}
+                />
 
                 <div className="profile-info">
                     <div className="profile-header">
@@ -180,9 +182,6 @@ const Profile = () => {
                         )}
                         <AccountsSection/>
                         <SessionsSection/>
-                        <div className="profile-actions">
-                            <button className="btn-primary" onClick={() => setModalOpen(true)}>Edit Perfil</button>
-                        </div>
                     </div>
                 </div>
             </div>

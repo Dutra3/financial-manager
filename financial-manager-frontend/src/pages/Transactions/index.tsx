@@ -83,33 +83,36 @@ const Transactions = () => {
         <main className="transactions-container">
             <SideBar page="transactions"/>
             <div className="transaction-content">
-                <Header kicker="MOVIMENTAÇÕES" title="Transações" subtitle="Suas despesas e receitas, com filtros e cadastro de novos lançamentos."/>
+                <Header kicker="MOVIMENTAÇÕES" title="Transações" subtitle="Suas despesas e receitas, com filtros e cadastro de novos lançamentos."
+                    actions={<>
+                        <Button
+                            variant="contained"
+                            startIcon={<FiPlusCircle />}
+                            onClick={openCreateModal}
+                        >
+                            Add Transaction
+                        </Button>
+                        <Button
+                            variant="outlined"
+                            startIcon={<FiTag />}
+                            onClick={() => setCategoryModalOpen(true)}
+                            sx={{ color: "var(--text-color)", borderColor: "var(--text-color)" }}
+                        >
+                            Create Category
+                        </Button>
+                        <Button
+                            variant="outlined"
+                            startIcon={<FiDownload />}
+                            onClick={handleExport}
+                            sx={{ color: "var(--text-color)", borderColor: "var(--text-color)" }}
+                        >
+                            Export CSV
+                        </Button>
+                    </>}
+                />
 
                 <Box className="transaction-toolbar" sx={{ display: "flex", gap: 2, marginBottom: 3, flexWrap: "wrap", alignItems: "center" }}>
-                    <Button
-                        variant="contained"
-                        startIcon={<FiPlusCircle />}
-                        onClick={openCreateModal}
-                    >
-                        Add Transaction
-                    </Button>
-                    <Button
-                        variant="outlined"
-                        startIcon={<FiTag />}
-                        onClick={() => setCategoryModalOpen(true)}
-                        sx={{ color: "var(--text-color)", borderColor: "var(--text-color)" }}
-                    >
-                        Create Category
-                    </Button>
-                    <Button
-                        variant="outlined"
-                        startIcon={<FiDownload />}
-                        onClick={handleExport}
-                        sx={{ color: "var(--text-color)", borderColor: "var(--text-color)" }}
-                    >
-                        Export CSV
-                    </Button>
-                    <Box className="transaction-filters" sx={{ display: "flex", gap: 2, marginLeft: "auto" }}>
+                    <Box className="transaction-filters" sx={{ display: "flex", gap: 2 }}>
                         <FormControl size="small" sx={{ minWidth: 150 }}>
                             <InputLabel sx={{ color: "var(--text-color)" }}>Category</InputLabel>
                             <Select

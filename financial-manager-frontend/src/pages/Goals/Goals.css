@@ -43,12 +43,4 @@
         gap: 2px;
         font-size: 0.9rem;
     }
-
-    .goals-toolbar > :last-child {
-        width: 100%;
-    }
-
-    .goals-toolbar > :last-child > button {
-        flex: 1;
-    }
 }

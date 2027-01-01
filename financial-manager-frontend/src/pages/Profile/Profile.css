@@ -213,10 +213,6 @@
         padding: 1rem;
     }
 
-    .profile-actions button {
-        width: 100%;
-    }
-
     .info-grid {
         grid-template-columns: 1fr;
     }

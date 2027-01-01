@@ -78,26 +78,8 @@ const Goals = () => {
         <main className="goals-container">
             <SideBar page="goals"/>
             <div className="goals-content">
-                <Header kicker="PLANEJAMENTO" title="Metas" subtitle="Acompanhe seu saldo atual e o progresso de cada meta."/>
-
-                <Paper sx={{ padding: 3, marginBottom: 3, backgroundColor: "var(--primary-color)" }}>
-                    <Typography variant="h5" sx={{ color: "var(--text-color)", marginBottom: 1 }}>
-                        Current Balance
-                    </Typography>
-                    {balanceLoading ? (
-                        <CircularProgress size={28} />
-                    ) : (
-                        <Typography variant="h3" sx={{ color: "var(--text-color)", fontWeight: "bold" }}>
-                            {formatCurrency(currentBalance)}
-                        </Typography>
-                    )}
-                </Paper>
-
-                <Box className="goals-toolbar" sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2, flexWrap: "wrap", gap: 1 }}>
-                    <Typography variant="h5" sx={{ color: "var(--text-color)" }}>
-                        Goals
-                    </Typography>
-                    <Box sx={{ display: "flex", gap: 1 }}>
+                <Header kicker="PLANEJAMENTO" title="Metas" subtitle="Acompanhe seu saldo atual e o progresso de cada meta."
+                    actions={<>
                         <Button
                             variant="outlined"
                             startIcon={<FiDownload />}
@@ -112,8 +94,21 @@ const Goals = () => {
                         >
                             Add Goal
                         </Button>
-                    </Box>
-                </Box>
+                    </>}
+                />
+
+                <Paper sx={{ padding: 3, marginBottom: 3, backgroundColor: "var(--primary-color)" }}>
+                    <Typography variant="h5" sx={{ color: "var(--text-color)", marginBottom: 1 }}>
+                        Current Balance
+                    </Typography>
+                    {balanceLoading ? (
+                        <CircularProgress size={28} />
+                    ) : (
+                        <Typography variant="h3" sx={{ color: "var(--text-color)", fontWeight: "bold" }}>
+                            {formatCurrency(currentBalance)}
+                        </Typography>
+                    )}
+                </Paper>
 
                 {goalsLoading ? (
                     <Box sx={{ display: "flex", justifyContent: "center", padding: 4 }}>

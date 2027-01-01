@@ -30,12 +30,4 @@
         margin-left: 0;
         padding: 60px 16px 76px;
     }
-
-    .budgets-toolbar > :last-child {
-        width: 100%;
-    }
-
-    .budgets-toolbar > :last-child > button {
-        flex: 1;
-    }
 }
