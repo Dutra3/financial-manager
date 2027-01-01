@@ -208,8 +208,8 @@ const TransactionModal = ({ open, onClose, transaction }: TransactionModalProps)
                             />
                         </Box>
                         <FormControl size="small" fullWidth>
-                            <InputLabel sx={{ color: "var(--text-color)" }}>Category</InputLabel>
-                            <Select
+                            <InputLabel id="tx-category" sx={{ color: "var(--text-color)" }}>Category</InputLabel>
+                            <Select labelId="tx-category"
                                 value={categoryId}
                                 onChange={(e) => setCategoryId(e.target.value)}
                                 label="Category"
@@ -230,8 +230,8 @@ const TransactionModal = ({ open, onClose, transaction }: TransactionModalProps)
                         </FormControl>
                         {accounts.length > 0 && (
                             <FormControl size="small" fullWidth>
-                                <InputLabel sx={{ color: "var(--text-color)" }}>Account</InputLabel>
-                                <Select
+                                <InputLabel id="tx-account" sx={{ color: "var(--text-color)" }}>Account</InputLabel>
+                                <Select labelId="tx-account"
                                     value={accountId}
                                     onChange={(e) => setAccountId(e.target.value)}
                                     label="Account"
@@ -288,8 +288,8 @@ const TransactionModal = ({ open, onClose, transaction }: TransactionModalProps)
                                     sx={{ flex: 1, input: { color: "var(--text-color)" }, label: { color: "var(--text-color)" } }}
                                 />
                                 <FormControl size="small" sx={{ flex: 1 }}>
-                                    <InputLabel sx={{ color: "var(--text-color)" }}>Frequency</InputLabel>
-                                    <Select
+                                    <InputLabel id="tx-frequency" sx={{ color: "var(--text-color)" }}>Frequency</InputLabel>
+                                    <Select labelId="tx-frequency"
                                         value={frequency}
                                         label="Frequency"
                                         onChange={(e) => setFrequency(e.target.value)}

@@ -140,16 +140,16 @@ const ImportOfxModal = ({ open, onClose }: ImportOfxModalProps) => {
 
                             {debits > 0 && (
                                 <FormControl size="small" fullWidth>
-                                    <InputLabel sx={{ color: "var(--text-color)" }}>Category for expenses</InputLabel>
-                                    <Select value={debitCategory} label="Category for expenses" onChange={(e) => setDebitCategory(e.target.value)} sx={selectSx}>
+                                    <InputLabel id="import-category-for-expenses" sx={{ color: "var(--text-color)" }}>Category for expenses</InputLabel>
+                                    <Select labelId="import-category-for-expenses" value={debitCategory} label="Category for expenses" onChange={(e) => setDebitCategory(e.target.value)} sx={selectSx}>
                                         {debitCategories.map((c) => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
                                     </Select>
                                 </FormControl>
                             )}
                             {credits > 0 && (
                                 <FormControl size="small" fullWidth>
-                                    <InputLabel sx={{ color: "var(--text-color)" }}>Category for income</InputLabel>
-                                    <Select value={creditCategory} label="Category for income" onChange={(e) => setCreditCategory(e.target.value)} sx={selectSx}>
+                                    <InputLabel id="import-category-for-income" sx={{ color: "var(--text-color)" }}>Category for income</InputLabel>
+                                    <Select labelId="import-category-for-income" value={creditCategory} label="Category for income" onChange={(e) => setCreditCategory(e.target.value)} sx={selectSx}>
                                         {creditCategories.map((c) => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
                                     </Select>
                                 </FormControl>
@@ -158,8 +158,8 @@ const ImportOfxModal = ({ open, onClose }: ImportOfxModalProps) => {
                                 <Alert severity="info">Create an account in your profile first: the bank statement IDs are tracked per account to avoid duplicates.</Alert>
                             )}
                             <FormControl size="small" fullWidth>
-                                <InputLabel sx={{ color: "var(--text-color)" }}>Account</InputLabel>
-                                <Select value={accountId} label="Account" onChange={(e) => setAccountId(e.target.value)} sx={selectSx}>
+                                <InputLabel id="import-account" sx={{ color: "var(--text-color)" }}>Account</InputLabel>
+                                <Select labelId="import-account" value={accountId} label="Account" onChange={(e) => setAccountId(e.target.value)} sx={selectSx}>
                                     {accounts.map((a) => <MenuItem key={a.id} value={a.id}>{a.name}</MenuItem>)}
                                 </Select>
                             </FormControl>

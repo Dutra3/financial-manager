@@ -125,8 +125,8 @@ const Transactions = () => {
                 <Box className="transaction-toolbar" sx={{ display: "flex", gap: 2, marginBottom: 3, flexWrap: "wrap", alignItems: "center" }}>
                     <Box className="transaction-filters" sx={{ display: "flex", gap: 2 }}>
                         <FormControl size="small" sx={{ minWidth: 150 }}>
-                            <InputLabel sx={{ color: "var(--text-color)" }}>Category</InputLabel>
-                            <Select
+                            <InputLabel id="filter-category" sx={{ color: "var(--text-color)" }}>Category</InputLabel>
+                            <Select labelId="filter-category"
                                 value={categoryFilter}
                                 onChange={(e) => setCategoryFilter(e.target.value)}
                                 label="Category"
@@ -143,8 +143,8 @@ const Transactions = () => {
                             </Select>
                         </FormControl>
                         <FormControl size="small" sx={{ minWidth: 120 }}>
-                            <InputLabel sx={{ color: "var(--text-color)" }}>Type</InputLabel>
-                            <Select
+                            <InputLabel id="filter-type" sx={{ color: "var(--text-color)" }}>Type</InputLabel>
+                            <Select labelId="filter-type"
                                 value={typeFilter}
                                 onChange={(e) => setTypeFilter(e.target.value)}
                                 label="Type"
@@ -243,10 +243,10 @@ const Transactions = () => {
                                         </TableCell>
                                         <TableCell sx={{ color: "var(--text-color)" }}>{t.type}</TableCell>
                                         <TableCell align="right">
-                                            <IconButton onClick={() => openEditModal(t)} size="small" sx={{ color: "var(--text-color)" }}>
+                                            <IconButton onClick={() => openEditModal(t)} size="small" aria-label="Edit transaction" sx={{ color: "var(--text-color)" }}>
                                                 <FiEdit2 />
                                             </IconButton>
-                                            <IconButton onClick={() => openDeleteModal(t)} size="small" sx={{ color: "#f44336" }}>
+                                            <IconButton onClick={() => openDeleteModal(t)} size="small" aria-label="Delete transaction" sx={{ color: "#f44336" }}>
                                                 <FiTrash2 />
                                             </IconButton>
                                         </TableCell>
