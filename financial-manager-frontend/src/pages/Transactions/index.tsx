@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { Header } from "../../components/Header";
 import { SideBar } from "../../components/SideBar";
 import { TransactionModal } from "../../components/TransactionModal";
+import { ImportOfxModal } from "../../components/ImportOfxModal";
 import { CategoryModal } from "../../components/CategoryModal";
 import { DeleteConfirmationModal } from "../../components/DeleteConfirmationModal";
 import { getTransactions, TransactionResponse } from "../../api/transactionApi";
@@ -10,7 +11,7 @@ import { getCategories, Category } from "../../api/categoryApi";
 import { exportTransactions, downloadCSV } from "../../api/exportApi";
 import { useQuery } from "@tanstack/react-query";
 import { Box, Typography, Button, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton, CircularProgress, Select, MenuItem, FormControl, InputLabel, Tooltip } from "@mui/material";
-import { FiEdit2, FiTrash2, FiPlusCircle, FiTag, FiDownload } from "react-icons/fi";
+import { FiEdit2, FiTrash2, FiPlusCircle, FiTag, FiDownload, FiUpload } from "react-icons/fi";
 import "./Transactions.css";
 import { getUserId } from "../../utils/auth";
 
@@ -28,6 +29,7 @@ const Transactions = () => {
     const [transactionModalOpen, setTransactionModalOpen] = useState(false);
     const [categoryModalOpen, setCategoryModalOpen] = useState(false);
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+    const [importModalOpen, setImportModalOpen] = useState(false);
     const [selectedTransaction, setSelectedTransaction] = useState<TransactionResponse | null>(null);
     const [categoryFilter, setCategoryFilter] = useState("all");
     const [typeFilter, setTypeFilter] = useState("all");
@@ -99,6 +101,14 @@ const Transactions = () => {
                             sx={{ color: "var(--text-color)", borderColor: "var(--text-color)" }}
                         >
                             Create Category
+                        </Button>
+                        <Button
+                            variant="outlined"
+                            startIcon={<FiUpload />}
+                            onClick={() => setImportModalOpen(true)}
+                            sx={{ color: "var(--text-color)", borderColor: "var(--text-color)" }}
+                        >
+                            Import OFX
                         </Button>
                         <Button
                             variant="outlined"
@@ -252,6 +262,10 @@ const Transactions = () => {
                 open={transactionModalOpen}
                 onClose={() => setTransactionModalOpen(false)}
                 transaction={selectedTransaction}
+            />
+            <ImportOfxModal
+                open={importModalOpen}
+                onClose={() => setImportModalOpen(false)}
             />
             <CategoryModal
                 open={categoryModalOpen}

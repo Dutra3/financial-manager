@@ -91,3 +91,16 @@ export const deleteTransaction = async (id: string) => {
     const response = await apiClient.delete(`/transactions/${id}`);
     return response.data;
 };
+
+export interface ImportRow {
+    name: string,
+    description: string,
+    amount: number,
+    paymentDate: string,
+    categoryId: string
+};
+
+export const importTransactions = async (payload: { accountId?: string | null, rows: ImportRow[] }): Promise<{ imported: number, skipped: number }> => {
+    const response = await apiClient.post('/transactions/import', payload);
+    return response.data;
+};
