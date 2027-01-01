@@ -7,7 +7,8 @@ import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import { Menu, MenuItem, ListItemIcon } from '@mui/material';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getMyProfile, updateProfile } from '../../api/profileApi';
-import { logout } from '../../utils/auth';
+import { logout, getUserEmail } from '../../utils/auth';
+import { Avatar } from '../Avatar';
 import { applyTheme, getStoredTheme, ThemeMode } from '../../utils/theme';
 import "./Header.css";
 
@@ -17,9 +18,6 @@ interface HeaderProps {
     subtitle?: string;
     actions?: React.ReactNode;
 }
-
-const getInitials = (name?: string) =>
-    (name ?? "").split(" ").filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "?";
 
 const Header: React.FC<HeaderProps> = ({ kicker, title, subtitle, actions }) => {
     const queryClient = useQueryClient();
@@ -87,7 +85,7 @@ const Header: React.FC<HeaderProps> = ({ kicker, title, subtitle, actions }) => 
                         aria-haspopup="menu"
                         onClick={(e) => setMenuAnchor(e.currentTarget)}
                     >
-                        {getInitials(profile?.name)}
+                        <Avatar name={profile?.name} email={getUserEmail()} />
                     </button>
                     <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
                         <MenuItem onClick={goToProfile}>

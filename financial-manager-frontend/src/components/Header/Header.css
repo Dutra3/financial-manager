@@ -53,15 +53,12 @@
 }
 
 .header-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
+    padding: 0;
     border: none;
+    background: none;
+    border-radius: 50%;
     cursor: pointer;
-    background: #2a56e9;
-    color: #fff;
-    font-size: 13px;
-    font-weight: 600;
+    display: inline-flex;
 }
 
 .page-heading {

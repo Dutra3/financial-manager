@@ -6,7 +6,8 @@ import { SessionsSection } from "../../components/SessionsSection";
 import { getMyProfile, updateProfile, Profile as ProfileType } from "../../api/profileApi";
 import { getGoals, getCurrentBalance, Goal as GoalType } from "../../api/goalApi";
 import { getNetWorth, NetWorth } from "../../api/dashboardApi";
-import { getUserId } from "../../utils/auth";
+import { getUserId, getUserEmail } from "../../utils/auth";
+import { Avatar } from "../../components/Avatar";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Box, Typography, CircularProgress, Paper, LinearProgress } from "@mui/material";
@@ -95,9 +96,7 @@ const Profile = () => {
 
                 <div className="profile-info">
                     <div className="profile-header">
-                        <div className="profile-avatar" aria-hidden="true">
-                            {profile.name.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("")}
-                        </div>
+                        <Avatar name={profile.name} email={getUserEmail()} size={72} />
                         <div className="profile-name">
                             <h1>{profile.name}</h1>
                             <p className="profile-profession">{profile.profession}</p>
