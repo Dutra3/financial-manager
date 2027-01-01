@@ -1,4 +1,4 @@
-import { test, expect, login } from "./fixtures";
+import { test, expect } from "./fixtures";
 
 test.describe("authentication", () => {
     test("registers a new account through the UI and logs in", async ({ page }) => {
@@ -12,7 +12,12 @@ test.describe("authentication", () => {
         await expect(page.getByText(/Account created successfully/)).toBeVisible();
 
         await expect(page).toHaveURL(/\/login/);
-        await login(page, { email, password: "E2eTest123!" });
+        await page.getByPlaceholder("Enter your email").fill(email);
+        await page.getByPlaceholder("Enter your password").fill("E2eTest123!");
+        await page.getByRole("button", { name: "Login", exact: true }).click();
+
+        // A brand-new account has no profile yet, so the first stop is profile setup.
+        await expect(page).toHaveURL(/\/setup-profile/);
     });
 
     test("keeps Create Account disabled until the password meets the rules", async ({ page }) => {
