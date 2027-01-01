@@ -22,6 +22,7 @@ export interface UserApi {
     createTransaction(t: { name: string; amount: number; paymentDate: string; categoryId: string; accountId?: string }): Promise<void>;
     createAccount(name: string): Promise<string>;
     createImportRule(rule: { pattern: string; categoryId: string; accountId?: string; matchType?: string; direction?: string }): Promise<void>;
+    send(method: "GET" | "POST" | "PUT" | "DELETE", path: string, data?: unknown): Promise<{ status: number; body: any }>;
 }
 
 const expectOk = async (response: Awaited<ReturnType<APIRequestContext["post"]>>, what: string) => {
@@ -35,7 +36,7 @@ const createUser = async (request: APIRequestContext, withProfile = true): Promi
     await expectOk(await request.post(`${API}/users`, { data: { id: userId, email, password: PASSWORD } }), "create user");
     const login = await request.post(`${API}/auth/login`, { data: { email, password: PASSWORD } });
     await expectOk(login, "login");
-    const { token } = await login.json();
+    const { token, userId: serverUserId } = await login.json();
     const headers = { Authorization: `Bearer ${token}` };
 
     if (withProfile) {
@@ -58,6 +59,10 @@ const createUser = async (request: APIRequestContext, withProfile = true): Promi
                 data: { accountId: rule.accountId ?? null, matchType: rule.matchType ?? "MEMO", pattern: rule.pattern, direction: rule.direction ?? "ANY", categoryId: rule.categoryId },
             }), "create import rule");
         },
+        async send(method, path, data) {
+            const response = await request.fetch(`${API}${path}`, { method, headers: { ...headers, "Content-Type": "application/json" }, data });
+            return { status: response.status(), body: await response.json().catch(() => null) };
+        },
         async createAccount(name) {
             const response = await request.post(`${API}/accounts`, { headers, data: { name, type: "CHECKING", initialBalance: 0 } });
             await expectOk(response, "create account");
@@ -65,7 +70,7 @@ const createUser = async (request: APIRequestContext, withProfile = true): Promi
         },
     };
 
-    return { email, password: PASSWORD, userId, api };
+    return { email, password: PASSWORD, userId: serverUserId ?? userId, api };
 };
 
 export const login = async (page: Page, user: Pick<TestUser, "email" | "password">) => {

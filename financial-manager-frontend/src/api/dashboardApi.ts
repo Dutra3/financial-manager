@@ -55,3 +55,25 @@ export const getMonthlyClosing = async (userId: string, month: number, year: num
     const response = await apiClient.get(`/dashboards/monthly-closing/${userId}`, { params: { month, year } });
     return response.data;
 };
+
+export interface ArchivedClosing {
+    id: string,
+    month: number,
+    year: number,
+    closedAt: string,
+    summary: MonthlyClosing
+};
+
+export const archiveMonth = async (userId: string, month: number, year: number): Promise<ArchivedClosing> => {
+    const response = await apiClient.post(`/dashboards/monthly-closing/${userId}/archive`, null, { params: { month, year } });
+    return response.data;
+};
+
+export const getArchivedClosings = async (userId: string): Promise<ArchivedClosing[]> => {
+    const response = await apiClient.get(`/dashboards/monthly-closing/archived/${userId}`);
+    return response.data;
+};
+
+export const reopenMonth = async (userId: string, month: number, year: number) => {
+    await apiClient.delete(`/dashboards/monthly-closing/archived/${userId}/${month}/${year}`);
+};

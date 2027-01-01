@@ -29,6 +29,38 @@ test.describe("monthly closing", () => {
         await page.goto("/closing");
         await expect(page.getByText("No transactions in this month.")).toBeVisible();
     });
+
+    test("archives a month, blocks edits and reopens it", async ({ authedPage: page, user }) => {
+        const target = month(-1);
+        await user.api.createTransaction({ name: "Rent", amount: 1200, paymentDate: target.iso, categoryId: CATEGORY.food });
+
+        await page.goto("/closing");
+        await page.getByRole("button", { name: "Previous month" }).click();
+        await page.getByRole("button", { name: "Close month" }).click();
+        await expect(page.getByText(/Viewing the archived closing/)).toBeVisible();
+
+        // The archived month is listed and marked as closed.
+        await expect(page.getByText("Closed months")).toBeVisible();
+        await expect(page.getByText(/closed/).first()).toBeVisible();
+
+        // Editing a transaction inside the closed month is refused by the API.
+        const list = await user.api.send("GET", `/transactions/${user.userId}?page=0&size=100`);
+        const rent = list.body.content.find((t: any) => t.name === "Rent");
+        const blocked = await user.api.send("PUT", `/transactions/${rent.id}`, {
+            id: rent.id, name: "Rent", description: "", amount: 1300, paymentDate: rent.paymentDate, categoryId: CATEGORY.food, userId: user.userId,
+        });
+        expect(blocked.status).toBe(409);
+
+        // Creating a new transaction in the closed month is refused too.
+        const blockedCreate = await user.api.send("POST", "/transactions", {
+            name: "Late bill", description: "", amount: 50, paymentDate: rent.paymentDate, categoryId: CATEGORY.food, userId: user.userId,
+        });
+        expect(blockedCreate.status).toBe(409);
+
+        // Reopen restores editing.
+        await page.getByRole("button", { name: "Reopen month" }).first().click();
+        await expect(page.getByText("This month is closed.")).toHaveCount(0);
+    });
 });
 
 test.describe("financial calendar", () => {
