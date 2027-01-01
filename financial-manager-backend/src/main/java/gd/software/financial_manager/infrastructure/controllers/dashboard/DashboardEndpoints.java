@@ -2,6 +2,7 @@ package gd.software.financial_manager.infrastructure.controllers.dashboard;
 
 import gd.software.financial_manager.domain.model.Installment;
 import gd.software.financial_manager.domain.usecase.credit.FetchCredit;
+import gd.software.financial_manager.domain.usecase.dashboard.MonthlyClosing;
 import gd.software.financial_manager.domain.usecase.dashboard.NetWorth;
 import gd.software.financial_manager.infrastructure.dtos.NetWorthResponse;
 import gd.software.financial_manager.domain.usecase.debit.FetchDebit;
@@ -14,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
@@ -33,6 +35,9 @@ public class DashboardEndpoints {
     @Autowired
     private NetWorth netWorth;
 
+    @Autowired
+    private MonthlyClosing monthlyClosing;
+
     @GetMapping("/net-worth/{userId}")
     public ResponseEntity<NetWorthResponse> fetchNetWorth(@PathVariable UUID userId) {
         SecurityUtils.requireSameUser(userId);
@@ -40,6 +45,17 @@ public class DashboardEndpoints {
         BigDecimal investments = netWorth.investmentsValue(userId);
 
         return ResponseEntity.ok(new NetWorthResponse(accounts, investments, accounts.add(investments)));
+    }
+
+    @GetMapping("/monthly-closing/{userId}")
+    public ResponseEntity<MonthlyClosing.Summary> fetchMonthlyClosing(@PathVariable UUID userId,
+                                                                     @RequestParam int month,
+                                                                     @RequestParam int year) {
+        SecurityUtils.requireSameUser(userId);
+        if (month < 1 || month > 12) {
+            throw new IllegalArgumentException("Month must be between 1 and 12.");
+        }
+        return ResponseEntity.ok(monthlyClosing.forUserAndMonth(userId, month, year));
     }
 
     @GetMapping("/debits/{id}")
