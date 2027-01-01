@@ -9,6 +9,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getMyProfile, updateProfile } from '../../api/profileApi';
 import { logout, getUserEmail } from '../../utils/auth';
 import { Avatar } from '../Avatar';
+import { useProfilePhotoUrl } from '../../hooks/useProfilePhotoUrl';
 import { applyTheme, getStoredTheme, ThemeMode } from '../../utils/theme';
 import "./Header.css";
 
@@ -23,6 +24,7 @@ const Header: React.FC<HeaderProps> = ({ kicker, title, subtitle, actions }) => 
     const queryClient = useQueryClient();
     const navigate = useNavigate();
     const [isDarkMode, setIsDarkMode] = useState(() => getStoredTheme() === 'dark');
+    const photoUrl = useProfilePhotoUrl();
     const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
     const { data: profile } = useQuery({
@@ -85,7 +87,7 @@ const Header: React.FC<HeaderProps> = ({ kicker, title, subtitle, actions }) => 
                         aria-haspopup="menu"
                         onClick={(e) => setMenuAnchor(e.currentTarget)}
                     >
-                        <Avatar name={profile?.name} email={getUserEmail()} />
+                        <Avatar name={profile?.name} email={getUserEmail()} photoUrl={photoUrl} />
                     </button>
                     <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
                         <MenuItem onClick={goToProfile}>
