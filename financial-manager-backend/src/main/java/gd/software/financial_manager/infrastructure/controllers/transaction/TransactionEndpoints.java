@@ -124,6 +124,8 @@ public class TransactionEndpoints {
     @PutMapping("/{id}")
     public ResponseEntity<TransactionDTO> update(@PathVariable UUID id, @Valid @RequestBody TransactionDTO transactionDTO) {
         Transaction transaction = DtoToTransaction.convert(transactionDTO);
+        // The path id is authoritative: a mismatched body id must not redirect the update.
+        transaction.setId(id);
         transaction.setUserId(SecurityUtils.resolveUserId(transaction.userId()));
         Transaction updatedTransaction = updateTransaction.use(transaction);
 
